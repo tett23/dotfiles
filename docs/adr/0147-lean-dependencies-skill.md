@@ -1,6 +1,6 @@
 # ADR 0147: Lean 4 の公理と定理の依存関係を調べるスキルを置く
 
-Status: proposed
+Status: accepted
 
 ## 文脈
 
