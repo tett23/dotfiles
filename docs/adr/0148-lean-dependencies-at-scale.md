@@ -1,6 +1,6 @@
 # ADR 0148: lean-dependencies スキルを、大きなリポジトリと lakefile の無いリポジトリでも使えるようにする
 
-Status: proposed
+Status: accepted
 
 ## 文脈
 
