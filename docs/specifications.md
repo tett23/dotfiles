@@ -81,7 +81,7 @@ home-manager が、リポジトリ内のファイルへのシンボリックリ�
 | `~/.codex/AGENTS.md` | `codex/AGENTS.md` (`.claude/CLAUDE.md` から Codex 向けに作る。[ADR 0114](adr/0114-codex-agents-md.md)) |
 | `~/.codex/hooks.json` | `codex/hooks.json` ([ADR 0115](adr/0115-codex-adr-guard-hook.md)) |
 | `~/.codex/agents` | `codex/agents/` ([ADR 0117](adr/0117-codex-model-roles.md)) |
-| `~/.claude/skills/<名前>`、`~/.agents/skills/<名前>` (`doc-writing`・`release`・`close-reading`・`adr`・`context-restore`・`roadmap`・`security-audit`・`conformance-audit`) | `agents/skills/<名前>/` (Claude Code と Codex で共有する。ほかのスキルは管理しない。[ADR 0118](adr/0118-split-instructions-into-skills.md)、[ADR 0122](adr/0122-move-adr-rules-into-skill.md)、[ADR 0123](adr/0123-context-restore-skill.md)、[ADR 0125](adr/0125-roadmap-skill.md)、[ADR 0126](adr/0126-audit-skill.md)) |
+| `~/.claude/skills/<名前>`、`~/.agents/skills/<名前>` (`doc-writing`・`release`・`close-reading`・`adr`・`context-restore`・`roadmap`・`security-audit`・`conformance-audit`・`lean-dependencies`) | `agents/skills/<名前>/` (Claude Code と Codex で共有する。ほかのスキルは管理しない。[ADR 0118](adr/0118-split-instructions-into-skills.md)、[ADR 0122](adr/0122-move-adr-rules-into-skill.md)、[ADR 0123](adr/0123-context-restore-skill.md)、[ADR 0125](adr/0125-roadmap-skill.md)、[ADR 0126](adr/0126-audit-skill.md)、[ADR 0147](adr/0147-lean-dependencies-skill.md)) |
 | `~/.config/nvim`、`~/.config/karabiner`                                                       | `nvim/`、`karabiner/`                              |
 | `~/.config/gh/config.yml` | `gh/config.yml` (認証情報を持つ `hosts.yml` は管理しない。[ADR 0112](adr/0112-gh-config-in-dotfiles.md)) |
 | `~/.config/bat/config`、`~/.config/ghostty/config`、`~/.config/mise/config.toml`、`~/.config/mise/mise.lock` | `bat/config`、`ghostty/config`、`mise/config.toml`、`mise/mise.lock` ([ADR 0134](adr/0134-mise-lockfile-checksums.md)) |
@@ -291,6 +291,7 @@ home-manager が、リポジトリ内のファイルへのシンボリックリ�
   計測だけを行う `bin/budget-check --measure-to <結果のファイル> [予算の一覧のパス]` と、結果のファイルから書き込むだけの `bin/budget-check --report-from <結果のファイル> [--dry-run] [--fail-on-violation]` もある。
   計測のコマンドは、`GH_TOKEN`、`GITHUB_TOKEN`、`GH_ENTERPRISE_TOKEN`、`GITHUB_ENTERPRISE_TOKEN` を消した環境で動かす。
   CI では、計測と書き込みを別のジョブに分け、計測のジョブにトークンを渡さない。書き込みの `gh` は `label create`、`issue create`、`issue comment` だけで、`--attach` と `gh issue artifact` は使わない ([ADR 0132](adr/0132-budget-check-separate-measure-and-report.md)、[ADR 0135](adr/0135-budget-check-report-allows-label-create.md))。
+- Lean 4 の公理と定理の依存関係を調べる手順は `lean-dependencies` スキルに置く。結果は対象リポジトリの `docs/lean-dependencies.md` (範囲を絞ったときは `docs/lean-dependencies-<範囲>.md`) に書き、調べるたびに同じ文書を更新する。`docs/research/` に置く決まりの例外である。図は公理を上にした `flowchart TB` で描き、`sorry` に感染した定理に印を付ける ([ADR 0147](adr/0147-lean-dependencies-skill.md))。
 - `chat-log` で過去の会話から文脈を戻す手順は `context-restore` スキルに置く。
   セッションの始めと、過去の決定や経緯を聞かれたときと、前のセッションの続きを頼まれたときに使う ([ADR 0123](adr/0123-context-restore-skill.md))。
 - 文書を変えたら、指示者に出す前に `close-reading` で精読する。
