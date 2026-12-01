@@ -1,6 +1,6 @@
 # ADR 0147: Lean 4 の公理と定理の依存関係を調べるスキルを置く
 
-Status: accepted
+Status: superseded [{"part":"実装すること (公理と定理の一つずつに概要となぜ必要かを書くこと)","by":["docs/adr/0148-lean-dependencies-at-scale.md"]},{"part":"実装すること (図の向きと sorry の印: 図の分け方)","by":["docs/adr/0148-lean-dependencies-at-scale.md"]}]
 
 ## 文脈
 
