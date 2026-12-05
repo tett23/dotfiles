@@ -47,3 +47,15 @@ mod の型検査は、`.claude/mods/usage-hint` と `.claude/mods/task-marks` �
 
 現在の仕様は [docs/specifications.md](docs/specifications.md)、依存の一覧は [dependencies.md](dependencies.md)、
 設計判断は [docs/adr](docs/adr) を参照。
+
+## Worktree と Rust のビルド成果物の片付け
+
+Claude Code と Codex の [`workspace-cleanup` スキル](agents/skills/workspace-cleanup/SKILL.md) で、削除の条件と候補を確認できます。macOS では [LaunchAgent の設定](launchd/com.tett23.workspace-cleanup.plist) を登録すると、毎日 4 時 30 分に条件を満たした worktree と Rust の `target` を片付けます。実行結果は `~/Library/Logs/workspace-cleanup.log` に記録されます。
+
+この Mac に登録するときは、`worktree-cleaner` を `~/.local/bin` に入れた上で、dotfiles のルートで次のコマンドを実行します。
+
+```sh
+agent=com.tett23.workspace-cleanup.plist
+ln -s "$PWD/launchd/$agent" "$HOME/Library/LaunchAgents/$agent"
+launchctl bootstrap "gui/$(id -u)" "$HOME/Library/LaunchAgents/$agent"
+```

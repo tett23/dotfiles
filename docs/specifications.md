@@ -81,7 +81,7 @@ home-manager が、リポジトリ内のファイルへのシンボリックリ�
 | `~/.codex/AGENTS.md` | `codex/AGENTS.md` (`.claude/CLAUDE.md` から Codex 向けに作る。[ADR 0114](adr/0114-codex-agents-md.md)) |
 | `~/.codex/hooks.json` | `codex/hooks.json` ([ADR 0115](adr/0115-codex-adr-guard-hook.md)) |
 | `~/.codex/agents` | `codex/agents/` ([ADR 0117](adr/0117-codex-model-roles.md)) |
-| `~/.claude/skills/<名前>`、`~/.agents/skills/<名前>` (`doc-writing`・`release`・`close-reading`・`adr`・`context-restore`・`roadmap`・`security-audit`・`conformance-audit`・`lean-dependencies`) | `agents/skills/<名前>/` (Claude Code と Codex で共有する。ほかのスキルは管理しない。[ADR 0118](adr/0118-split-instructions-into-skills.md)、[ADR 0122](adr/0122-move-adr-rules-into-skill.md)、[ADR 0123](adr/0123-context-restore-skill.md)、[ADR 0125](adr/0125-roadmap-skill.md)、[ADR 0126](adr/0126-audit-skill.md)、[ADR 0147](adr/0147-lean-dependencies-skill.md)、[ADR 0148](adr/0148-lean-dependencies-at-scale.md)) |
+| `~/.claude/skills/<名前>`、`~/.agents/skills/<名前>` (`doc-writing`・`release`・`close-reading`・`adr`・`context-restore`・`roadmap`・`security-audit`・`conformance-audit`・`lean-dependencies`・`workspace-cleanup`) | `agents/skills/<名前>/` (Claude Code と Codex で共有する。ほかのスキルは管理しない。[ADR 0118](adr/0118-split-instructions-into-skills.md)、[ADR 0122](adr/0122-move-adr-rules-into-skill.md)、[ADR 0123](adr/0123-context-restore-skill.md)、[ADR 0125](adr/0125-roadmap-skill.md)、[ADR 0126](adr/0126-audit-skill.md)、[ADR 0147](adr/0147-lean-dependencies-skill.md)、[ADR 0148](adr/0148-lean-dependencies-at-scale.md)、[ADR 0149](adr/0149-workspace-cleanup-skill.md)) |
 | `~/.config/nvim`、`~/.config/karabiner`                                                       | `nvim/`、`karabiner/`                              |
 | `~/.config/gh/config.yml` | `gh/config.yml` (認証情報を持つ `hosts.yml` は管理しない。[ADR 0112](adr/0112-gh-config-in-dotfiles.md)) |
 | `~/.config/bat/config`、`~/.config/ghostty/config`、`~/.config/mise/config.toml`、`~/.config/mise/mise.lock` | `bat/config`、`ghostty/config`、`mise/config.toml`、`mise/mise.lock` ([ADR 0134](adr/0134-mise-lockfile-checksums.md)) |
@@ -279,6 +279,7 @@ home-manager が、リポジトリ内のファイルへのシンボリックリ�
   不変条件は `I1`、受けいれ条件は `A1` と番号を振り、テストの名前の先頭に `ADR NNNN I1: ` (識別子では `adr<NNNN>_i<番号>_…`) を置く。空白とハイフンを使えない名前では `_` を使う ([ADR 0124](adr/0124-invariant-and-test-naming.md))。
   共通の指示には、実装の前に ADR を作ること、コミットした ADR はステータスの行を除いて変えないこと、レビューまでコミットしないこと、スキルの表の `adr` の行、チャットでの ADR の表記だけを残す ([ADR 0122](adr/0122-move-adr-rules-into-skill.md))。
 - ロードマップ (`docs/roadmap.md`) の書き方は `roadmap` スキルに置く。まだ無いものだけを書き、実装を終えた項目は消して仕様書に書く ([ADR 0125](adr/0125-roadmap-skill.md))。
+- `workspace-cleanup` スキルは、使い終わった worktree と Rust のビルド成果物の片付け方を示す。macOS のユーザー LaunchAgent は毎日 4 時 30 分に `bin/workspace-cleanup --apply` を実行する。最後に取得したリモート追跡ブランチに統合済みで Git の操作から 3 日が経過した worktree と、checkout の直下にあり 3 日間更新されていない Cargo のキャッシュを対象とする。プロセスが使っている checkout は保持する ([ADR 0149](adr/0149-workspace-cleanup-skill.md))。
 - `docs/` の標準の構成 (`adr/`、`specifications.md`、`roadmap.md`、`budgets.md`、`glossary.md`、`research/`、`audits/`、`benchmarks/`) と、モノレポのモジュールごとの構成を、共通の指示の「docs/ の構成」に書く。
   標準の構成の `docs/` の中だけの変更では CI のビルドとテストを省き、`docs/budgets.md` の変更では予算の確かめを省かない ([ADR 0129](adr/0129-standard-docs-layout.md))。
 - 監査は、セキュリティの `security-audit` と、ADR 違反と予算違反の `conformance-audit` のスキルで、`auditor` に任せて行う。指摘は変えずに、`docs/audits/` があるか指示者が求めたときは記録し、ほかはチャットで返す。

@@ -1,6 +1,6 @@
 # ADR 0149: Worktree と Rust のビルド成果物を定期的に片付ける
 
-Status: proposed
+Status: accepted
 
 ## 文脈
 

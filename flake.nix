@@ -72,6 +72,7 @@
           ".claude/skills/security-audit".source = link "agents/skills/security-audit";
           ".claude/skills/conformance-audit".source = link "agents/skills/conformance-audit";
           ".claude/skills/lean-dependencies".source = link "agents/skills/lean-dependencies";
+          ".claude/skills/workspace-cleanup".source = link "agents/skills/workspace-cleanup";
           ".agents/skills/doc-writing".source = link "agents/skills/doc-writing";
           ".agents/skills/release".source = link "agents/skills/release";
           ".agents/skills/close-reading".source = link "agents/skills/close-reading";
@@ -81,6 +82,7 @@
           ".agents/skills/security-audit".source = link "agents/skills/security-audit";
           ".agents/skills/conformance-audit".source = link "agents/skills/conformance-audit";
           ".agents/skills/lean-dependencies".source = link "agents/skills/lean-dependencies";
+          ".agents/skills/workspace-cleanup".source = link "agents/skills/workspace-cleanup";
           "Library/Application Support/Code/User/settings.json".source = link "vscode/settings.json";
           "Library/Application Support/Code/User/keybindings.json".source = link "vscode/keybindings.json";
           "Library/Application Support/Code/User/snippets".source = link "vscode/snippets";

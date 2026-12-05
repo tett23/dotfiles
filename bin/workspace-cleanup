@@ -1,0 +1,147 @@
+#!/bin/bash
+
+set -u
+
+apply=false
+extra_scope=
+if [ "${1:-}" = --apply ]; then
+  apply=true
+  shift
+fi
+if [ "${1:-}" = --worktree-root ] && [ "$#" -ge 3 ]; then
+  extra_scope=$(cd -P -- "$2" && pwd -P) || exit 2
+  shift 2
+fi
+if [ "$#" -ne 1 ] || [ ! -d "$1" ]; then
+  printf 'Usage: %s [--apply] [--worktree-root DIR] ROOT\n' "$0" >&2
+  exit 2
+fi
+scope=$(cd -P -- "$1" && pwd -P) || exit 1
+if [ "$scope" = / ] || [ "$extra_scope" = / ]; then
+  printf 'Cleanup cannot use the filesystem root\n' >&2
+  exit 2
+fi
+
+if ! command -v worktree-cleaner >/dev/null 2>&1; then
+  printf 'worktree-cleaner is unavailable\n' >&2
+  exit 1
+fi
+
+scratch=$(mktemp -d "${TMPDIR:-/tmp}/workspace-cleanup.XXXXXXXX") || exit 1
+finish() {
+  local status=$?
+  rm -rf -- "$scratch"
+  if "$apply"; then
+    printf '%s workspace-cleanup finished (exit=%s)\n' "$(/bin/date '+%Y-%m-%dT%H:%M:%S%z')" "$status"
+  fi
+}
+trap finish EXIT
+if "$apply"; then
+  printf '%s workspace-cleanup started\n' "$(/bin/date '+%Y-%m-%dT%H:%M:%S%z')"
+fi
+user_id=$(id -u) || exit 1
+cleaner_options=(--remote-base --include-detached --min-idle 72)
+failed=0
+
+inside_scope() {
+  # lsof escapes control characters and backslashes in file names.
+  case "$1" in *'\'*|*[[:cntrl:]]*) return 1 ;; esac
+  case "$1" in
+    "$scope"/*) ;;
+    "$extra_scope"/*) [ -n "$extra_scope" ] || return 1 ;;
+    *) return 1 ;;
+  esac
+  [ "$(cd -P -- "$1" && pwd -P)" = "$1" ]
+}
+
+checkout_in_use() {
+  local checkout=$1 status=0
+  if ! LC_ALL=en_US.UTF-8 /usr/sbin/lsof -a -u "$user_id" -nP -F0n > "$scratch/open-files"; then
+    printf 'keep\t%s\tcannot inspect open files\n' "$checkout" >&2
+    failed=1
+    return 0
+  fi
+  # lsof separates fields with NUL, so checkout paths may contain spaces.
+  /usr/bin/perl -0 -e '
+    my $checkout = shift;
+    while (my $field = <STDIN>) {
+      chomp $field;
+      exit 0 if $field eq "n$checkout" || index($field, "n$checkout/") == 0;
+    }
+    exit 1;
+  ' -- "$checkout" < "$scratch/open-files" || status=$?
+  case "$status" in
+    0) printf 'keep\t%s\tused by a process\n' "$checkout" ;;
+    1) return 1 ;;
+    *) printf 'keep\t%s\tcannot read open files\n' "$checkout" >&2; failed=1 ;;
+  esac
+  return 0
+}
+
+clean_rust_target() {
+  local checkout=$1 target="$1/target" signature paths recent
+  inside_scope "$checkout" || return 0
+  [ -f "$checkout/Cargo.toml" ] && [ ! -L "$checkout/Cargo.toml" ] || return 0
+  [ -d "$target" ] && [ ! -L "$target" ] || return 0
+  [ -f "$target/CACHEDIR.TAG" ] && [ ! -L "$target/CACHEDIR.TAG" ] || return 0
+  IFS= read -r signature < "$target/CACHEDIR.TAG" || return 0
+  [ "$signature" = 'Signature: 8a477f597d28d172789f06886806bc55' ] || return 0
+  [ "$(/usr/bin/git -C "$checkout" rev-parse --show-toplevel)" = "$checkout" ] || return 0
+  /usr/bin/git -C "$checkout" check-ignore -q -- target/ || return 0
+  paths=$(/usr/bin/git -C "$checkout" ls-files --cached --others --exclude-standard -- target/) || return 1
+  [ -z "$paths" ] || return 0
+  recent=$(/usr/bin/find "$target" \( -type l -o -iname .git -o -name HEAD -o -mtime -3d \) -print -quit) || return 1
+  [ -z "$recent" ] || return 0
+  checkout_in_use "$checkout" && return 0
+  printf 'candidate\t%s\told Cargo target\n' "$target"
+  if "$apply"; then
+    /usr/bin/git -C "$checkout" clean -fdX -- target/ || return 1
+  fi
+  return 0
+}
+
+for repository in "$scope"/*; do
+  [ -d "$repository/.git" ] && [ ! -L "$repository/.git" ] || continue
+  inside_scope "$repository" || continue
+  if ! /usr/bin/git -C "$repository" worktree list --porcelain -z > "$scratch/worktrees"; then
+    failed=1
+    continue
+  fi
+  checkout=
+  locked=false
+  while IFS= read -r -d '' record; do
+    case "$record" in
+      'worktree '*) checkout=${record#worktree } ;;
+      locked|'locked '*) locked=true ;;
+      '')
+        if [ -n "$checkout" ] && ! "$locked"; then
+          clean_rust_target "$checkout" || failed=1
+        fi
+        checkout=
+        locked=false ;;
+    esac
+  done < "$scratch/worktrees"
+done
+
+if ! worktree-cleaner --root "$scope" "${cleaner_options[@]}" > "$scratch/candidates"; then
+  exit 1
+fi
+while IFS=$'\t' read -r repository checkout decision reason; do
+  [ "$decision" = candidate ] || continue
+  case "$repository$checkout" in *'\'*) continue ;; esac
+  repository_path="$scope/$repository"
+  [ -d "$repository_path/.git" ] && inside_scope "$repository_path" || continue
+  inside_scope "$checkout" || continue
+  checkout_in_use "$checkout" && continue
+  printf 'candidate\t%s\t%s\n' "$checkout" "$reason"
+  if "$apply"; then
+    worktree-cleaner --root "$repository_path" "${cleaner_options[@]}" --remove "$checkout" > "$scratch/removal" || failed=1
+    while IFS=$'\t' read -r _ path result detail; do
+      if [ "$path" = "$checkout" ]; then
+        printf '%s\t%s\t%s\n' "$result" "$path" "$detail"
+      fi
+    done < "$scratch/removal"
+  fi
+done < "$scratch/candidates"
+
+exit "$failed"
