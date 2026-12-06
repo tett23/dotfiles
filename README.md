@@ -13,7 +13,8 @@ curl -fsSL https://raw.githubusercontent.com/tett23/dotfiles/HEAD/install.sh | s
 3. `bootstrap.sh`: Nix → nix-darwin / home-manager / GUI アプリ / dotfiles のリンク (途中で sudo のパスワードを聞かれます)。Nix のインストーラーは、`bootstrap.sh` に書いた sha256 と一致するときだけ動かします。
 4. `mise install`: 言語 / ツール
 5. ghcup で Haskell の ghc・cabal
-6. git の hook (コミット済みの ADR の変更を防ぐ adr-guard)
+6. `worktree-cleaner`（未導入時のみ `~/.local/bin` に配置）
+7. git の hook (コミット済みの ADR の変更を防ぐ adr-guard)
 
 `DOTFILES` / `DOTFILES_REPO` / `DOTFILES_BRANCH` / `DOTFILES_REMOTE` 環境変数で clone 先などを上書きできます。
 `DOTFILES_SKIP_HASKELL=1` で、ghcup での ghc・cabal のインストール (大きい) を省けます。
@@ -50,12 +51,4 @@ mod の型検査は、`.claude/mods/usage-hint` と `.claude/mods/task-marks` �
 
 ## Worktree と Rust のビルド成果物の片付け
 
-Claude Code と Codex の [`workspace-cleanup` スキル](agents/skills/workspace-cleanup/SKILL.md) で、削除の条件と候補を確認できます。macOS では [LaunchAgent の設定](launchd/com.tett23.workspace-cleanup.plist) を登録すると、毎日 4 時 30 分に条件を満たした worktree と Rust の `target` を片付けます。実行結果は `~/Library/Logs/workspace-cleanup.log` に記録されます。
-
-この Mac に登録するときは、`worktree-cleaner` を `~/.local/bin` に入れた上で、dotfiles のルートで次のコマンドを実行します。
-
-```sh
-agent=com.tett23.workspace-cleanup.plist
-ln -s "$PWD/launchd/$agent" "$HOME/Library/LaunchAgents/$agent"
-launchctl bootstrap "gui/$(id -u)" "$HOME/Library/LaunchAgents/$agent"
-```
+Claude Code、Codex、Gemini の [`workspace-cleanup` スキル](agents/skills/workspace-cleanup/SKILL.md) で、削除の条件と候補を確認できます。LaunchAgent (`com.tett23.workspace-cleanup`) の登録は `bootstrap.sh`（home-manager）で、`worktree-cleaner` の `~/.local/bin` への配置は `install.sh` で自動的に行われ、毎日 4 時 30 分に条件を満たした worktree と Rust の `target` を片付けます。実行結果は `~/Library/Logs/workspace-cleanup.log` に記録されます。

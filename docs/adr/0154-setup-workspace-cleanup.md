@@ -1,6 +1,6 @@
 # ADR 0154: 新しいマシンのセットアップで workspace-cleanup の依存と LaunchAgent を冪等に入れる
 
-Status: proposed
+Status: accepted
 
 ## 文脈
 

@@ -1,0 +1,133 @@
+#!/bin/sh
+#
+# cargo-clone-target - linked worktree 向けにメイン checkout の target を APFS クローンする (docs/adr/0153)。
+# 使い方: cargo-clone-target [WORKTREE_DIR]
+set -u
+
+usage() {
+  printf 'Usage: %s [WORKTREE_DIR]\n' "$0"
+}
+
+case "${1:-}" in
+(-h|--help)
+  usage
+  exit 0
+  ;;
+esac
+
+if [ "$#" -gt 1 ]; then
+  usage >&2
+  exit 2
+fi
+
+target_arg=${1:-.}
+if [ ! -d "$target_arg" ]; then
+  usage >&2
+  exit 2
+fi
+
+dst_dir=$(cd -P -- "$target_arg" && pwd -P) || exit 1
+[ -f "$dst_dir/Cargo.toml" ] && [ ! -L "$dst_dir/Cargo.toml" ] || exit 0
+
+git_bin=/usr/bin/git
+[ -x "$git_bin" ] || git_bin=git
+
+dst_top=$("$git_bin" -C "$dst_dir" rev-parse --show-toplevel 2>/dev/null) || exit 0
+dst_top=$(cd -P -- "$dst_top" && pwd -P) || exit 0
+[ "$dst_top" = "$dst_dir" ] || exit 0
+
+scratch=$(mktemp -d "${TMPDIR:-/tmp}/cargo-clone-target.XXXXXX") || exit 1
+tmp_target=
+cleanup() {
+  rm -rf -- "$scratch"
+  if [ -n "$tmp_target" ] && [ -e "$tmp_target" ]; then
+    rm -rf -- "$tmp_target"
+  fi
+}
+trap cleanup EXIT
+
+"$git_bin" -C "$dst_dir" worktree list --porcelain > "$scratch/porcelain" 2>/dev/null || exit 0
+sed -n 's/^worktree //p' "$scratch/porcelain" > "$scratch/wtpaths"
+
+IFS= read -r main_raw < "$scratch/wtpaths" || exit 0
+[ -n "$main_raw" ] && [ -d "$main_raw" ] || exit 0
+main_dir=$(cd -P -- "$main_raw" && pwd -P) || exit 0
+[ "$main_dir" = "$dst_dir" ] && exit 0
+
+src_target="$main_dir/target"
+dst_target="$dst_dir/target"
+
+if [ -e "$dst_target" ] || [ -L "$dst_target" ]; then
+  exit 0
+fi
+
+[ -d "$src_target" ] && [ ! -L "$src_target" ] || exit 0
+[ -f "$src_target/CACHEDIR.TAG" ] && [ ! -L "$src_target/CACHEDIR.TAG" ] || exit 0
+
+IFS= read -r sig < "$src_target/CACHEDIR.TAG" || exit 0
+[ "$sig" = 'Signature: 8a477f597d28d172789f06886806bc55' ] || exit 0
+
+# 正規化済み worktree パスの一覧を作る (src_target 配下の除外判定に使う)
+: > "$scratch/wt_real"
+while IFS= read -r wp; do
+  [ -d "$wp" ] || continue
+  wp_real=$(cd -P -- "$wp" && pwd -P 2>/dev/null) || continue
+  printf '%s\n' "$wp_real" >> "$scratch/wt_real"
+done < "$scratch/wtpaths"
+
+# 親の .cargo-lock が使用中なら不整合を防ぐため複製しない
+lsof_bin=${CARGO_CLONE_LSOF:-/usr/sbin/lsof}
+if [ ! -x "$lsof_bin" ]; then
+  lsof_bin=$(command -v lsof 2>/dev/null || true)
+fi
+
+if [ -n "$lsof_bin" ]; then
+  find "$src_target" -maxdepth 3 -name '.cargo-lock' -type f > "$scratch/locks" 2>/dev/null || true
+  if [ -s "$scratch/locks" ]; then
+    set --
+    while IFS= read -r lf; do
+      set -- "$@" "$lf"
+    done < "$scratch/locks"
+    if [ "$#" -gt 0 ]; then
+      pids=$(LC_ALL=en_US.UTF-8 "$lsof_bin" -t -- "$@" 2>/dev/null || true)
+      if [ -n "$pids" ]; then
+        printf 'cargo-clone-target: 親の target がロック中のためスキップしました (%s)\n' "$src_target" >&2
+        exit 0
+      fi
+    fi
+  fi
+fi
+
+tmp_target=$(mktemp -d "$dst_dir/.target-clone.XXXXXX") || exit 1
+
+find "$src_target" -mindepth 1 -maxdepth 1 > "$scratch/entries" || exit 1
+while IFS= read -r entry; do
+  [ -L "$entry" ] && continue
+  if [ -d "$entry" ]; then
+    skip=false
+    while IFS= read -r wp; do
+      case "$wp/" in
+      ("$entry/"*)
+        skip=true
+        break
+        ;;
+      esac
+    done < "$scratch/wt_real"
+    $skip && continue
+    if [ -e "$entry/.git" ]; then
+      continue
+    fi
+    if [ -n "$(find "$entry" -maxdepth 2 -name '.git' -print -quit 2>/dev/null)" ]; then
+      continue
+    fi
+  fi
+  if [ -n "${CARGO_CLONE_CP:-}" ]; then
+    sh -c "$CARGO_CLONE_CP \"\$1\" \"\$2\"" _ "$entry" "$tmp_target/" || exit 1
+  else
+    /bin/cp -Rc "$entry" "$tmp_target/" || exit 1
+  fi
+done < "$scratch/entries"
+
+find "$tmp_target" -name '.cargo-lock' -type f -delete || exit 1
+mv "$tmp_target" "$dst_target" || exit 1
+tmp_target=

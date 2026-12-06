@@ -50,6 +50,8 @@
 
         # dotfiles のリンク (旧 setup/install.sh。docs/adr/0015)
         home.file = {
+          # Cargo の dev プロファイル設定。依存クレートのデバッグ情報を省き target を抑える (docs/adr/0153)
+          ".cargo/config.toml".source = link "cargo/config.toml";
           # zsh は ~/.zshenv で ZDOTDIR (~/.config/zsh) を決めるので、これだけはホーム直下に置く (docs/adr/0042)
           ".zshenv".source = link "zsh/zshenv";
           ".claude/settings.json".source = link ".claude/settings.json";
@@ -174,6 +176,30 @@
               vmType = "vz";
               mountType = "virtiofs";
             };
+          };
+        };
+
+        # 使い終わった worktree と Rust の target を毎日 4 時 30 分に片付ける (docs/adr/0149, 0154)
+        launchd.agents.workspace-cleanup = {
+          enable = true;
+          config = {
+            Label = "com.tett23.workspace-cleanup";
+            ProgramArguments = [
+              "${dotfilesDirectory}/bin/workspace-cleanup"
+              "--apply"
+              "--worktree-root"
+              "${homeDirectory}/.codex/worktrees"
+              "${homeDirectory}/repositories/src/github.com/tett23"
+            ];
+            EnvironmentVariables = {
+              PATH = "${homeDirectory}/.local/bin:/usr/bin:/bin:/usr/sbin:/sbin";
+            };
+            StartCalendarInterval = {
+              Hour = 4;
+              Minute = 30;
+            };
+            StandardOutPath = "${homeDirectory}/Library/Logs/workspace-cleanup.log";
+            StandardErrorPath = "${homeDirectory}/Library/Logs/workspace-cleanup.log";
           };
         };
 

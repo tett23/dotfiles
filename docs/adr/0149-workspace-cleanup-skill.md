@@ -1,6 +1,6 @@
 # ADR 0149: Worktree と Rust のビルド成果物を定期的に片付ける
 
-Status: accepted
+Status: superseded [{"part":"実装すること (LaunchAgent の登録方法と worktree-cleaner の導入)","by":["docs/adr/0154-setup-workspace-cleanup.md"]}]
 
 ## 文脈
 

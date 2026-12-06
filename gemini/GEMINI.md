@@ -104,6 +104,8 @@ ADR のテスト設計に書いたテストを先に書いて失敗させてか�
 ### Rust
 
 関数型プログラミングのスタイルを優先すること。
+worktree で `cargo` を動かす前に、`target` が無ければ `cargo-clone-target` で親の `target` をクローンしてよい (親がビルド中のときは使わない)。
+使い捨ての worktree で 1〜数回しかビルドしないときは、`CARGO_INCREMENTAL=0` を付けて `incremental/` の肥大化を抑える。
 
 ### TypeScript
 

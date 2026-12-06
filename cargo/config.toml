@@ -1,0 +1,8 @@
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = 0
+
+[cache]
+auto-clean-frequency = "12 hours"

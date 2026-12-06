@@ -24,7 +24,8 @@ curl -fsSL https://raw.githubusercontent.com/tett23/dotfiles/HEAD/install.sh | s
    Nix のインストーラは、版を固定した URL から一時ファイルに取り、`sha256` が `bootstrap.sh` に書いた値と一致するときだけ動かす (一致しなければ終了コード 1 で終わる。[ADR 0141](adr/0141-ci-actions-lockfile-and-installer-hash.md))。
 4. `mise install` で言語とツールを入れる。
 5. mise で入れた ghcup で、Haskell の ghc・cabal の `latest` を入れて既定にする ([ADR 0050](adr/0050-ghc-cabal-via-ghcup.md))。
-6. git の hook (`.githooks`) を有効にする ([ADR 0032](adr/0032-adr-guard.md))。
+6. `worktree-cleaner` が `~/.local/bin/worktree-cleaner` に無ければ、`mise exec -- cargo install --git https://github.com/tett23/worktree-cleaner.git --locked --root "$HOME/.local"` で入れる ([ADR 0154](adr/0154-setup-workspace-cleanup.md))。
+7. git の hook (`.githooks`) を有効にする ([ADR 0032](adr/0032-adr-guard.md))。
 
 - `DOTFILES` / `DOTFILES_REPO` / `DOTFILES_BRANCH` / `DOTFILES_REMOTE` で clone 先などを上書きできる。
   `DOTFILES_SKIP_HASKELL=1` で、5 (ghc は大きい) を省ける。
@@ -87,6 +88,7 @@ home-manager が、リポジトリ内のファイルへのシンボリックリ�
 | `~/.config/nvim`、`~/.config/karabiner`                                                       | `nvim/`、`karabiner/`                              |
 | `~/.config/gh/config.yml` | `gh/config.yml` (認証情報を持つ `hosts.yml` は管理しない。[ADR 0112](adr/0112-gh-config-in-dotfiles.md)) |
 | `~/.config/bat/config`、`~/.config/ghostty/config`、`~/.config/mise/config.toml`、`~/.config/mise/mise.lock` | `bat/config`、`ghostty/config`、`mise/config.toml`、`mise/mise.lock` ([ADR 0134](adr/0134-mise-lockfile-checksums.md)) |
+| `~/.cargo/config.toml` | `cargo/config.toml` (`[profile.dev]` の `debug = "line-tables-only"`、`[profile.dev.package."*"]` の `debug = 0`、`[cache]` の `auto-clean-frequency = "12 hours"`。[ADR 0153](adr/0153-cargo-target-clone-and-profile.md)) |
 | `~/Library/Application Support/Code/User/` の `settings.json`・`keybindings.json`・`snippets` | `vscode/`                                          |
 | `~/Library/Application Support/AquaSKK/keymap.conf`                                           | `skk/keymap.conf`                                  |
 | `~/Library/Application Support/NablaSKK/` の `keymap.conf`・`kana-rule.conf`・`settings.conf`・`dictionaries.conf` | `nablaskk/` (ユーザーの辞書 `skk-jisyo` は管理しない。[ADR 0081](adr/0081-nablaskk-config-in-dotfiles.md)。NablaSKK の設定アプリで保存すると、リンクの先 (dotfiles の `nablaskk/`) のファイルが書き換わる。リンクのまま保つのは、NablaSKK の `docs/adr/0021-keep-symlinked-config-files.md` を入れた版から。[ADR 0086](adr/0086-nablaskk-keeps-config-links.md)) |
@@ -281,7 +283,7 @@ home-manager が、リポジトリ内のファイルへのシンボリックリ�
   不変条件は `I1`、受けいれ条件は `A1` と番号を振り、テストの名前の先頭に `ADR NNNN I1: ` (識別子では `adr<NNNN>_i<番号>_…`) を置く。空白とハイフンを使えない名前では `_` を使う ([ADR 0124](adr/0124-invariant-and-test-naming.md))。
   共通の指示には、実装の前に ADR を作ること、コミットした ADR はステータスの行を除いて変えないこと、レビューまでコミットしないこと、スキルの表の `adr` の行、チャットでの ADR の表記だけを残す ([ADR 0122](adr/0122-move-adr-rules-into-skill.md))。
 - ロードマップ (`docs/roadmap.md`) の書き方は `roadmap` スキルに置く。まだ無いものだけを書き、実装を終えた項目は消して仕様書に書く ([ADR 0125](adr/0125-roadmap-skill.md))。
-- `workspace-cleanup` スキルは、使い終わった worktree と Rust のビルド成果物の片付け方を示す。macOS のユーザー LaunchAgent は毎日 4 時 30 分に `bin/workspace-cleanup --apply` を実行する。最後に取得したリモート追跡ブランチに統合済みで Git の操作から 3 日が経過した worktree と、checkout の直下にあり 3 日間更新されていない Cargo のキャッシュを対象とする。プロセスが使っている checkout は保持する ([ADR 0149](adr/0149-workspace-cleanup-skill.md))。
+- `workspace-cleanup` スキルは、使い終わった worktree と Rust のビルド成果物の片付け方を示す。macOS のユーザー LaunchAgent (`com.tett23.workspace-cleanup`) は `flake.nix` の `launchd.agents.workspace-cleanup` で管理され、`bootstrap.sh` (`darwin-rebuild switch`) で自動登録されて毎日 4 時 30 分に `bin/workspace-cleanup --apply` を実行する (`worktree-cleaner` は `install.sh` が未導入時に `~/.local/bin` へ入れる)。最後に取得したリモート追跡ブランチに統合済みで Git の操作から 3 日が経過した worktree と、checkout の直下にあり 3 日間更新されていない Cargo のキャッシュを対象とする。プロセスが使っている checkout は保持する ([ADR 0149](adr/0149-workspace-cleanup-skill.md)、[ADR 0154](adr/0154-setup-workspace-cleanup.md))。
 - `docs/` の標準の構成 (`adr/`、`specifications.md`、`roadmap.md`、`budgets.md`、`glossary.md`、`research/`、`audits/`、`benchmarks/`) と、モノレポのモジュールごとの構成を、共通の指示の「docs/ の構成」に書く。
   標準の構成の `docs/` の中だけの変更では CI のビルドとテストを省き、`docs/budgets.md` の変更では予算の確かめを省かない ([ADR 0129](adr/0129-standard-docs-layout.md))。
 - 監査は、セキュリティの `security-audit` と、ADR 違反と予算違反の `conformance-audit` のスキルで、`auditor` に任せて行う。指摘は変えずに、`docs/audits/` があるか指示者が求めたときは記録し、ほかはチャットで返す。
@@ -347,6 +349,7 @@ home-manager が、リポジトリ内のファイルへのシンボリックリ�
 | `rtouch <パス>`                                 | 親ディレクトリを作ってからファイルを作る                                                                                                                                                                                                  |
 | `docker-sh <イメージ> …`、`figrm <サービス> …`  | `docker run --rm -it`、`docker compose run --rm` の短縮                                                                                                                                                                                   |
 | `short-pwd`                                     | カレントディレクトリを短縮して表示する                                                                                                                                                                                                    |
+| `cargo-clone-target`                            | linked worktree の `target` が無いとき、親 checkout の `target` を `.cargo-lock` や登録済み worktree を除いて APFS クローンする ([ADR 0153](adr/0153-cargo-target-clone-and-profile.md)) |
 
 ## 自作のツール (mise で入れる)
 

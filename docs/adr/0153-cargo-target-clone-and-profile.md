@@ -1,6 +1,6 @@
 # ADR 0153: Cargo のデバッグ情報削減と APFS クローンによる worktree 向け target 分離
 
-Status: proposed
+Status: accepted
 
 ## 文脈
 
