@@ -203,6 +203,28 @@
           };
         };
 
+        # /private/tmp の古い一時ファイルを毎日 4 時 45 分に片付ける (docs/adr/0155)
+        launchd.agents.tmp-cleanup = {
+          enable = true;
+          config = {
+            Label = "com.tett23.tmp-cleanup";
+            ProgramArguments = [
+              "${dotfilesDirectory}/bin/tmp-cleanup"
+              "--apply"
+              "/private/tmp"
+            ];
+            EnvironmentVariables = {
+              PATH = "/usr/bin:/bin:/usr/sbin:/sbin";
+            };
+            StartCalendarInterval = {
+              Hour = 4;
+              Minute = 45;
+            };
+            StandardOutPath = "${homeDirectory}/Library/Logs/tmp-cleanup.log";
+            StandardErrorPath = "${homeDirectory}/Library/Logs/tmp-cleanup.log";
+          };
+        };
+
         programs.home-manager.enable = true;
       };
     in {

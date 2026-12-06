@@ -1,0 +1,163 @@
+#!/bin/bash
+#
+# tmp-cleanup - /private/tmp の古い一時ファイル・ディレクトリを安全に片付ける (docs/adr/0155)。
+# 使い方: tmp-cleanup [--apply] [--min-days N] [DIR]
+set -u
+
+usage() {
+  printf 'Usage: %s [--apply] [--min-days N] [DIR]\n' "$0"
+}
+
+apply=false
+min_days=3
+target_arg=
+
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+  -h|--help)
+    usage
+    exit 0
+    ;;
+  --apply)
+    apply=true
+    shift
+    ;;
+  --min-days)
+    if [ "$#" -lt 2 ]; then
+      usage >&2
+      exit 2
+    fi
+    min_days=$2
+    shift 2
+    ;;
+  --)
+    shift
+    break
+    ;;
+  -*)
+    usage >&2
+    exit 2
+    ;;
+  *)
+    if [ -n "$target_arg" ]; then
+      usage >&2
+      exit 2
+    fi
+    target_arg=$1
+    shift
+    ;;
+  esac
+done
+
+if [ "$#" -gt 0 ]; then
+  if [ -n "$target_arg" ] || [ "$#" -gt 1 ]; then
+    usage >&2
+    exit 2
+  fi
+  target_arg=$1
+fi
+
+case "$min_days" in
+(''|*[!0-9]*)
+  usage >&2
+  exit 2
+  ;;
+esac
+
+if [ -z "$target_arg" ]; then
+  target_arg=/private/tmp
+fi
+
+if [ ! -d "$target_arg" ]; then
+  usage >&2
+  exit 2
+fi
+
+scope=$(cd -P -- "$target_arg" && pwd -P) || exit 1
+if [ "$scope" = / ]; then
+  printf 'tmp-cleanup: cannot operate on /\n' >&2
+  exit 2
+fi
+
+user_id=$(id -u) || exit 1
+
+find_bin=/usr/bin/find
+[ -x "$find_bin" ] || find_bin=find
+
+lsof_bin=${TMP_CLEANUP_LSOF:-/usr/sbin/lsof}
+if [ ! -x "$lsof_bin" ]; then
+  lsof_bin=$(command -v lsof 2>/dev/null || true)
+fi
+if [ -z "$lsof_bin" ]; then
+  printf 'tmp-cleanup: lsof is unavailable\n' >&2
+  exit 1
+fi
+
+scratch=$(mktemp -d "${TMPDIR:-/tmp}/tmp-cleanup.XXXXXX") || exit 1
+cleanup() {
+  rm -rf -- "$scratch"
+}
+trap cleanup EXIT
+
+if ! LC_ALL=en_US.UTF-8 "$lsof_bin" -a -u "$user_id" -nP -F0n > "$scratch/open-files" 2>/dev/null; then
+  printf 'tmp-cleanup: cannot inspect open files\n' >&2
+  exit 1
+fi
+
+path_in_use() {
+  local target=$1
+  /usr/bin/perl -0 -e '
+    my ($target, $alt) = @ARGV;
+    while (my $field = <STDIN>) {
+      chomp $field;
+      if ($field eq "n$target" || index($field, "n$target/") == 0) {
+        exit 0;
+      }
+      if (defined $alt && ($field eq "n$alt" || index($field, "n$alt/") == 0)) {
+        exit 0;
+      }
+    }
+    exit 1;
+  ' -- "$target" "${target/#\/private\/tmp/\/tmp}" < "$scratch/open-files"
+}
+
+if "$apply"; then
+  printf '%s tmp-cleanup started (%s, min_days=%s)\n' "$(/bin/date '+%Y-%m-%dT%H:%M:%S%z')" "$scope" "$min_days"
+fi
+
+"$find_bin" "$scope" -mindepth 1 -maxdepth 1 -user "$user_id" \( -type f -o -type d \) -print0 > "$scratch/entries" || exit 1
+
+failed=0
+while IFS= read -r -d '' entry; do
+  case "$entry" in
+  (*'\'*|*[[:cntrl:]]*) continue ;;
+  esac
+  [ -L "$entry" ] && continue
+  [ -f "$entry" ] || [ -d "$entry" ] || continue
+
+  if [ -d "$entry" ]; then
+    hit=$("$find_bin" "$entry" \( -type l -o -type s -o -type p -o ! -user "$user_id" -o -mtime "-$min_days" \) -print -quit 2>/dev/null) || continue
+    [ -z "$hit" ] || continue
+  else
+    hit=$("$find_bin" "$entry" -maxdepth 0 -mtime "-$min_days" -print -quit 2>/dev/null) || continue
+    [ -z "$hit" ] || continue
+  fi
+
+  if path_in_use "$entry"; then
+    continue
+  fi
+
+  printf 'candidate\t%s\n' "$entry"
+  if "$apply"; then
+    if [ -d "$entry" ]; then
+      chmod -R u+rwX -- "$entry" 2>/dev/null || true
+    fi
+    rm -rf -- "$entry" || failed=1
+  fi
+done < "$scratch/entries"
+
+if "$apply"; then
+  printf '%s tmp-cleanup finished (failed=%s)\n' "$(/bin/date '+%Y-%m-%dT%H:%M:%S%z')" "$failed"
+fi
+
+[ "$failed" -eq 0 ]

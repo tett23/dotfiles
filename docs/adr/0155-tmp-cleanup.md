@@ -1,6 +1,6 @@
 # ADR 0155: /private/tmp の古い一時ファイルを LaunchAgent で定期的に片付ける
 
-Status: proposed
+Status: accepted
 
 ## 文脈
 
