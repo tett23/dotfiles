@@ -1,4 +1,4 @@
-<!-- codex/AGENTS.md はこのファイルから Codex 向けに作った。変えるときは両方を同じく変える (docs/adr/0114)。 -->
+<!-- codex/AGENTS.md・gemini/GEMINI.md はこのファイルから作った。変えるときはすべてを同じく変える (docs/adr/0114, 0150, 0151)。 -->
 
 ## 原則
 

@@ -1,0 +1,28 @@
+{
+  "adr-guard": {
+    "PreToolUse": [
+      {
+        "matcher": "^(write_file|edit_file)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${DOTFILES:-$HOME/dotfiles}/bin/adr-guard-antigravity-hook"
+          }
+        ]
+      }
+    ]
+  },
+  "prh-check": {
+    "PostToolUse": [
+      {
+        "matcher": "^(write_file|edit_file)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${DOTFILES:-$HOME/dotfiles}/bin/prh-antigravity-hook"
+          }
+        ]
+      }
+    ]
+  }
+}

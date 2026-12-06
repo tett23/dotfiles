@@ -62,6 +62,13 @@
           ".codex/hooks.json".source = link "codex/hooks.json";
           # Codex のサブエージェントの役割。モデルを固定する (docs/adr/0117)
           ".codex/agents".source = link "codex/agents";
+          # Gemini CLI の設定・全体の指示・サブエージェント (docs/adr/0150)
+          ".gemini/settings.json".source = link "gemini/settings.json";
+          ".gemini/GEMINI.md".source = link "gemini/GEMINI.md";
+          ".gemini/agents".source = link "gemini/agents";
+          # Antigravity のフック・サブエージェント (docs/adr/0151)
+          ".gemini/config/hooks.json".source = link "antigravity/hooks.json";
+          ".gemini/config/agents".source = link "antigravity/agents";
           # Claude Code と Codex で共有するスキル。管理していないスキルがあるので、スキルごとにリンクする (docs/adr/0118)
           ".claude/skills/doc-writing".source = link "agents/skills/doc-writing";
           ".claude/skills/release".source = link "agents/skills/release";
@@ -117,6 +124,7 @@
         home.packages = [
           pkgs.claude-code
           pkgs.codex   # codex-cli
+          pkgs.gemini-cli
           pkgs.git
           pkgs.curl
           pkgs.fzf

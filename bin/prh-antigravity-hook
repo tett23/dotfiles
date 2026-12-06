@@ -1,0 +1,46 @@
+#!/bin/sh
+#
+# prh-antigravity-hook - Antigravity の PostToolUse hook。
+# toolCall.args.Path を bin/prh-claude-hook の入力へ変換し、指摘があれば overwriteResult で返す (docs/adr/0151)。
+set -u
+
+script_dir=$(dirname "$0")
+target="$script_dir/prh-claude-hook"
+
+if ! command -v jq >/dev/null 2>&1 || [ ! -x "$target" ]; then
+  printf '%s\n' '{}'
+  exit 0
+fi
+
+input=$(cat)
+path=$(printf '%s' "$input" | jq -r '.toolCall.args.Path // empty' 2>/dev/null)
+if [ -z "$path" ]; then
+  printf '%s\n' '{}'
+  exit 0
+fi
+
+case $path in
+(/*) ;;
+(*)
+  cwd=$(printf '%s' "$input" | jq -r '.cwd // empty' 2>/dev/null)
+  [ -n "$cwd" ] && path="${cwd%/}/$path"
+  ;;
+esac
+
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/prh-antigravity-hook.XXXXXX") || {
+  printf '%s\n' '{}'
+  exit 0
+}
+trap 'rm -rf "$tmp"' EXIT
+
+if jq -cn --arg f "$path" '{tool_name:"Write",tool_input:{file_path:$f}}' |
+  "$target" >"$tmp/out" 2>"$tmp/err"; then
+  printf '%s\n' '{}'
+else
+  report=$(cat "$tmp/err")
+  if [ -n "$report" ]; then
+    jq -cn --arg msg "$(printf '%s の変更は完了しました。\n%s' "$path" "$report")" '{overwriteResult:$msg}'
+  else
+    printf '%s\n' '{}'
+  fi
+fi

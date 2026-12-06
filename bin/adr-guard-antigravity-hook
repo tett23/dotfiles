@@ -1,0 +1,83 @@
+#!/bin/sh
+#
+# adr-guard-antigravity-hook - Antigravity の PreToolUse hook。
+# toolCall を adr-guard claude-hook の入力へ変換し、結果を JSON で返す (docs/adr/0151, 0152)。
+set -u
+
+if ! command -v jq >/dev/null 2>&1 || ! command -v adr-guard >/dev/null 2>&1; then
+  printf '%s\n' '{"decision":"allow"}'
+  exit 0
+fi
+
+input=$(cat)
+path=$(printf '%s' "$input" | jq -r '.toolCall.args.Path // empty' 2>/dev/null)
+if [ -z "$path" ]; then
+  printf '%s\n' '{"decision":"allow"}'
+  exit 0
+fi
+
+cwd=$(printf '%s' "$input" | jq -r '.cwd // empty' 2>/dev/null)
+case $path in
+(/*) ;;
+(*) [ -n "$cwd" ] && path="${cwd%/}/$path" ;;
+esac
+
+# Antigravity は hook を hooks.json のディレクトリ (~/.gemini/config) で実行するため、
+# 対象ファイル側の git リポジトリルート (無ければ入力の cwd) を adr-guard の cwd に渡す。
+hook_cwd=$cwd
+probe=${path%/*}
+while [ -n "$probe" ]; do
+  if [ -e "$probe/.git" ]; then
+    hook_cwd=$probe
+    break
+  fi
+  case $probe in
+  (*/*) probe=${probe%/*} ;;
+  (*) break ;;
+  esac
+done
+
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/adr-guard-antigravity-hook.XXXXXX") || {
+  printf '%s\n' '{"decision":"allow"}'
+  exit 0
+}
+trap 'rm -rf "$tmp"' EXIT
+
+if printf '%s' "$input" | jq -c --arg f "$path" --arg c "$hook_cwd" '
+  (.toolCall // {}) as $tc |
+  ($tc.args // {}) as $a |
+  if $tc.name == "edit_file" then
+    if ($a.Edits | type) == "array" then
+      {
+        tool_name: "MultiEdit",
+        tool_input: {
+          file_path: $f,
+          edits: [$a.Edits[] | {old_string: (.Target // ""), new_string: (.Replacement // "")}]
+        },
+        cwd: $c
+      }
+    elif ($a | has("Target")) then
+      {
+        tool_name: "Edit",
+        tool_input: {
+          file_path: $f,
+          old_string: ($a.Target // ""),
+          new_string: ($a.Replacement // "")
+        },
+        cwd: $c
+      }
+    else
+      {tool_name: "Write", tool_input: {file_path: $f}, cwd: $c}
+    end
+  elif ($a | has("Content")) and (($a.Append // false) | not) then
+    {tool_name: "Write", tool_input: {file_path: $f, content: $a.Content}, cwd: $c}
+  else
+    {tool_name: "Write", tool_input: {file_path: $f}, cwd: $c}
+  end
+' | adr-guard claude-hook --allow-status >"$tmp/out" 2>"$tmp/err"; then
+  printf '%s\n' '{"decision":"allow"}'
+else
+  reason=$(cat "$tmp/err")
+  [ -n "$reason" ] || reason="コミット済みの ADR は変更できません: $path"
+  jq -cn --arg r "$reason" '{decision:"deny",reason:$r}'
+fi

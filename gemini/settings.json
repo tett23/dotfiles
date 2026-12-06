@@ -1,0 +1,52 @@
+{
+  "$schema": "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/schemas/settings.schema.json",
+  "hooksConfig": {
+    "enabled": true
+  },
+  "hooks": {
+    "BeforeTool": [
+      {
+        "matcher": "^(write_file|replace)$",
+        "hooks": [
+          {
+            "name": "adr-guard",
+            "type": "command",
+            "command": "adr-guard claude-hook --allow-status"
+          }
+        ]
+      }
+    ],
+    "AfterTool": [
+      {
+        "matcher": "^(write_file|replace)$",
+        "hooks": [
+          {
+            "name": "prh-check",
+            "type": "command",
+            "command": "${DOTFILES:-$HOME/dotfiles}/bin/prh-claude-hook"
+          }
+        ]
+      }
+    ]
+  },
+  "model": {
+    "name": "gemini-2.5-pro"
+  },
+  "tools": {
+    "truncateToolOutputThreshold": 10000
+  },
+  "ui": {
+    "autoThemeSwitching": true
+  },
+  "security": {
+    "folderTrust": {
+      "enabled": true
+    },
+    "auth": {
+      "selectedType": "oauth-personal"
+    }
+  },
+  "skills": {
+    "enabled": true
+  }
+}

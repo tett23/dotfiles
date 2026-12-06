@@ -1,6 +1,6 @@
 # ADR 0151: Antigravity の設定を Claude Code と Codex に合わせて dotfiles で管理する
 
-Status: proposed
+Status: accepted
 
 ## 文脈
 

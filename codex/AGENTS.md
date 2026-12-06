@@ -1,4 +1,4 @@
-<!-- .claude/CLAUDE.md から Codex 向けに作った。変えるときは両方を同じく変える (docs/adr/0114)。 -->
+<!-- .claude/CLAUDE.md から Codex 向けに作った。変えるときは .claude/CLAUDE.md・gemini/GEMINI.md と同じく変える (docs/adr/0114, 0150, 0151)。 -->
 
 ## 原則
 
