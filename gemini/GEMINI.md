@@ -1,4 +1,4 @@
-<!-- .claude/CLAUDE.md から Gemini CLI・Antigravity 向けに作った。変えるときは .claude/CLAUDE.md・codex/AGENTS.md と同じく変える (docs/adr/0114, 0150, 0151)。 -->
+<!-- .claude/CLAUDE.md から Gemini CLI・Antigravity 向けに作った。変えるときは .claude/CLAUDE.md・codex/AGENTS.md と同じく変える (docs/adr/0114, 0150, 0151, 0152)。 -->
 
 ## 原則
 
@@ -116,15 +116,15 @@ AIが作業用に使うのは問題ありません。
 
 ## モデルの使い分け
 
-既定のモデルは上位モデル (Gemini CLI では `gemini-2.5-pro`、Antigravity では `pro` 相当以上または既定の主要モデル) とする (Claude の Opus に当たる)。ADR、設計の判断、指示者への報告は既定のモデルで行う。
-どの作業をどのエージェント (Gemini CLI は `~/.gemini/agents/`、Antigravity は `~/.gemini/config/agents/` の `auditor`・`reader`・`runner`) に任せるかは、各エージェントの説明 (`description`) に従う。
+既定のモデルは上位モデル (Gemini CLI では `gemini-2.5-pro`、Antigravity では `Gemini 4 Carbon`) とする (Claude の Opus に当たる)。ADR、設計の判断、指示者への報告は既定のモデルで行う。
+どの作業をどのエージェント (Gemini CLI は `~/.gemini/agents/`、Antigravity は `~/.gemini/config/agents/` の `auditor`・`reader`・`runner`) に任せるかは、各エージェントの説明 (`description`) に従う (Antigravity の大中小の対応は、`auditor` が `Gemini 4 Carbon`、`reader` が `Gemini 4 Neon`、`runner` が `Gemini 4 Hydrogen`)。
 
 ### 任せるときの決まり
 
 - 返す形を指定する: 動かしたコマンド、数値、`file:line`。ADR に書く事実は、この形で返ったものだけを使う。
 - サブエージェントが「確かめた」と言っただけのことは、ADR やコミットに書かない。根拠のコマンドと出力が返ったものだけを書く。
 - 数行のコマンドで済む確かめは、任せずにメインで行う。
-- 仕様に関わらない簡易な調べものは `reader` (`flash` 系: `gemini-2.5-flash` / `flash`) に任せる。裏取りが要るときは、難しさに応じて既定のモデルか `auditor` (`pro` 系: `gemini-2.5-pro` / `pro`) で行う。
+- 仕様に関わらない簡易な調べものは `reader` (Gemini CLI では `gemini-2.5-flash`、Antigravity では `Gemini 4 Neon` / `flash`) に任せる。裏取りが要るときは、難しさに応じて既定のモデルか `auditor` (Gemini CLI では `gemini-2.5-pro`、Antigravity では `Gemini 4 Carbon` / `pro`) で行う。
 - `reader` の調べが足りないとき (根拠が無い、問いに答えていない、食い違いがある) は、難しさに応じて既定のモデルか `auditor` で調べ直す。
 - ADR はサブエージェントに書かせず、既定のモデルで書く。
 - 調べものは、別のサブエージェントに分けてよい。

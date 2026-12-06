@@ -1,6 +1,6 @@
 # ADR 0152: Antigravity のモデルの大中小を Carbon、Neon、Hydrogen に定め、フックのステータス行編集を通す
 
-Status: proposed
+Status: accepted
 
 ## 文脈
 
