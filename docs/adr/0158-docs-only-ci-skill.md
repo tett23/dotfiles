@@ -1,6 +1,6 @@
 # ADR 0158: 文書だけの変更を判定する CI の共有スキルを置く
 
-Status: proposed
+Status: accepted
 
 ## 文脈
 

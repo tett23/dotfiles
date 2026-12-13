@@ -1,6 +1,6 @@
 # ADR 0159: 一次資料と再現手順を残す調査スキルを置く
 
-Status: proposed
+Status: accepted
 
 ## 文脈
 
