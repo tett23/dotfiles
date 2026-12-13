@@ -1,6 +1,6 @@
 # ADR 0162: マージ済み PR の worktree を定期的に片付ける
 
-Status: proposed
+Status: accepted-pending
 
 ## 文脈
 
