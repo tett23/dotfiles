@@ -278,7 +278,8 @@ home-manager が、リポジトリ内のファイルへのシンボリックリ�
 - 成功した Bash のコマンドの出力は、10000 文字まで文脈に受け取る (`.claude/settings.json` の `bashOutputMaxChars`)。超えた出力はファイルに保存され、先頭の 2000 文字までのプレビューとパスを受け取る。
   読み戻せる範囲も 10000 文字になる ([ADR 0119](adr/0119-claude-bash-output-limit.md))。
 - 文書の書き方 (`doc-writing`)、タグとリリース (`release`)、精読 (`close-reading`) は、全リポジトリ共通の指示から分けたスキルで、`agents/skills/` に置き、Claude Code と Codex で共有する。
-  共通の指示 (`.claude/CLAUDE.md`、`codex/AGENTS.md`) には、いつも守る決まりと、スキルの表 (使うときと使いかたの要点) だけを書く。手順の全文はスキルに書く ([ADR 0118](adr/0118-split-instructions-into-skills.md)、[ADR 0127](adr/0127-skills-table-in-shared-instructions.md))。
+  Codex、Claude Code、Gemini CLI の共通指示には、いつも守る決まりと、スキルの使う場面および作業前に必要な要点を載せる ([ADR 0118](adr/0118-split-instructions-into-skills.md)、[ADR 0127](adr/0127-skills-table-in-shared-instructions.md))。
+  `adr` と `lean-dependencies` の `SKILL.md` には作業に共通する決まりと参照先を置き、用途ごとの手順は各スキルの `references/` に置く。調査の資料集めは差分やログの該当箇所から始め、精読では決めた範囲を通読する ([ADR 0156](adr/0156-load-skill-details-on-demand.md))。
 - ADR の決まり (採択の記録、修正と破棄、adr-guard の入れ方、置き場所と名前、テンプレート、不変条件、精読、未実装の ADR の実装) は `adr` スキルに置く。
   リポジトリの初期化と既存 CI における文書だけの変更の判定手順は [docs-ci スキル](../agents/skills/docs-ci/SKILL.md) に置く。
   一次資料の取得、参考文献の扱い、一般調査・監査・性能調査の記録に使うテンプレートは [research スキル](../agents/skills/research/SKILL.md) に置く。
