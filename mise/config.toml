@@ -28,3 +28,4 @@ ghcup = "latest" # Haskell の ghc・cabal は ghcup で入れる (install.sh・
 ruby = "latest"
 lua = "latest"
 java = "latest" # docs/adr/0103
+wasmtime = "50.0.1"

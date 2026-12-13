@@ -192,6 +192,11 @@ checksum = "sha256:b7c872db63553ccffc7253aba3ed7d4885a27d83f1ba567b1138c6315a584
 url = "https://github.com/mvdan/sh/releases/download/v3.14.1/shfmt_v3.14.1_darwin_arm64"
 url_api = "https://api.github.com/repos/mvdan/sh/releases/assets/547320930"
 
+[[tools.wasmtime]]
+version = "50.0.1"
+backend = "aqua:bytecodealliance/wasmtime"
+specifiers = ["50.0.1"]
+
 [[tools.yarn]]
 version = "4.18.1"
 backend = "vfox:jdx/vfox-yarn"
