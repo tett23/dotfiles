@@ -1,6 +1,6 @@
 # ADR 0163: EPUBCheck を Nix で管理する
 
-Status: accepted-pending
+Status: accepted
 
 ## 文脈
 

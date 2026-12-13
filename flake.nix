@@ -156,6 +156,7 @@
           pkgs.sqlite
           pkgs.gh
           pkgs.textlint
+          pkgs.epubcheck
           pkgs.delta   # git pager (gitconfig で使用)
           pkgs.wget
           pkgs.tree-sitter  # nvim-treesitter (main) のパーサービルドに必要
