@@ -40,7 +40,20 @@ if "$apply"; then
   printf '%s workspace-cleanup started\n' "$(/bin/date '+%Y-%m-%dT%H:%M:%S%z')"
 fi
 user_id=$(id -u) || exit 1
-cleaner_options=(--remote-base --include-detached --min-idle 72)
+min_idle=72
+cleaner_options=(--remote-base --include-detached --min-idle "$min_idle")
+if ! command -v gh >/dev/null 2>&1; then
+  profile_bin="/etc/profiles/per-user/$(id -un)/bin"
+  if [ -x "$profile_bin/gh" ]; then
+    export PATH="$PATH:$profile_bin"
+  fi
+fi
+github_lookup=false
+if command -v gh >/dev/null 2>&1; then
+  github_lookup=true
+  cleaner_options+=(--github-merged)
+  export GH_PROMPT_DISABLED=1
+fi
 failed=0
 
 inside_scope() {
@@ -52,6 +65,24 @@ inside_scope() {
     *) return 1 ;;
   esac
   [ "$(cd -P -- "$1" && pwd -P)" = "$1" ]
+}
+
+adr_worktree() {
+  local checkout=$1 repository=$2 relative branch status=0 name
+  case "$checkout" in
+    "$repository"/*) relative=${checkout#"$repository"/} ;;
+    "$extra_scope"/*)
+      relative=${checkout#"$extra_scope"/}
+      if [[ "$relative" == */"${repository##*/}" ]]; then
+        relative=${relative%/*}
+      fi
+      ;;
+    *) relative=${checkout##*/} ;;
+  esac
+  branch=$(/usr/bin/git -C "$checkout" symbolic-ref --quiet --short HEAD) || status=$?
+  [ "$status" -le 1 ] || return 0
+  name=$(printf '%s/%s' "$relative" "$branch" | /usr/bin/tr '[:upper:]' '[:lower:]') || return 0
+  [[ "$name" =~ (^|[/_.-])(adr[0-9]*|adrs|proposal|proposals)($|[/_.-]) ]]
 }
 
 checkout_in_use() {
@@ -75,6 +106,28 @@ checkout_in_use() {
     1) return 1 ;;
     *) printf 'keep\t%s\tcannot read open files\n' "$checkout" >&2; failed=1 ;;
   esac
+  return 0
+}
+
+refresh_pr_base() {
+  local repository=$1 origin tracking base checkout decision reason
+  origin=$(/usr/bin/git -C "$repository" config --get remote.origin.url) || return 0
+  case "$origin" in https://github.com/*|git@github.com:*|ssh://git@github.com/*) ;; *) return 0 ;; esac
+  tracking=$(/usr/bin/git -C "$repository" symbolic-ref -q refs/remotes/origin/HEAD) || return 0
+  case "$tracking" in refs/remotes/origin/*) ;; *) return 0 ;; esac
+  base=${tracking#refs/remotes/origin/}
+  if ! worktree-cleaner --root "$repository" --remote-base --include-unmerged --min-idle "$min_idle" > "$scratch/pr-candidates"; then
+    return 1
+  fi
+  while IFS=$'\t' read -r _ checkout decision reason; do
+    [ "$decision" = candidate ] || continue
+    case "$reason" in 'clean unmerged branch '*) ;; *) continue ;; esac
+    inside_scope "$checkout" || continue
+    adr_worktree "$checkout" "$repository" && continue
+    checkout_in_use "$checkout" && continue
+    GIT_TERMINAL_PROMPT=0 /usr/bin/git -C "$repository" fetch --no-tags --no-recurse-submodules origin "refs/heads/$base:$tracking"
+    return $?
+  done < "$scratch/pr-candidates"
   return 0
 }
 
@@ -109,9 +162,13 @@ for repository in "$scope"/*; do
   fi
   checkout=
   locked=false
+  worktree_count=0
   while IFS= read -r -d '' record; do
     case "$record" in
-      'worktree '*) checkout=${record#worktree } ;;
+      'worktree '*)
+        checkout=${record#worktree }
+        worktree_count=$((worktree_count + 1))
+        ;;
       locked|'locked '*) locked=true ;;
       '')
         if [ -n "$checkout" ] && ! "$locked"; then
@@ -121,6 +178,9 @@ for repository in "$scope"/*; do
         locked=false ;;
     esac
   done < "$scratch/worktrees"
+  if "$apply" && "$github_lookup" && [ "$worktree_count" -gt 1 ]; then
+    refresh_pr_base "$repository" || failed=1
+  fi
 done
 
 if ! worktree-cleaner --root "$scope" "${cleaner_options[@]}" > "$scratch/candidates"; then
@@ -133,6 +193,10 @@ while IFS=$'\t' read -r repository checkout decision reason; do
   [ -d "$repository_path/.git" ] && inside_scope "$repository_path" || continue
   inside_scope "$checkout" || continue
   checkout_in_use "$checkout" && continue
+  if adr_worktree "$checkout" "$repository_path"; then
+    printf 'keep\t%s\tADR or proposal worktree\n' "$checkout"
+    continue
+  fi
   printf 'candidate\t%s\t%s\n' "$checkout" "$reason"
   if "$apply"; then
     worktree-cleaner --root "$repository_path" "${cleaner_options[@]}" --remove "$checkout" > "$scratch/removal" || failed=1

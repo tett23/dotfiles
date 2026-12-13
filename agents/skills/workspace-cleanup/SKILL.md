@@ -10,9 +10,10 @@ description: 使い終わった Git worktree や Rust の target を片付ける
 macOS のユーザー LaunchAgent `com.tett23.workspace-cleanup` が毎日 4 時 30 分に `bin/workspace-cleanup --apply` を実行する。対象は `~/repositories/src/github.com/tett23` 直下のリポジトリと、そこに登録されていて同じ範囲内か `~/.codex/worktrees` 配下にある worktree。この定期処理は Claude Code と Codex が使うローカルのファイルに対して動く。
 
 - `launchctl print "gui/$(id -u)/com.tett23.workspace-cleanup"` で、ジョブの登録、起動回数、直近の終了ステータスを確かめる。結果は `~/Library/Logs/workspace-cleanup.log` を読む。
-- Worktree は、最後に取得したリモート追跡ブランチに統合済みで、最後の Git 操作から 3 日以上経過したものが候補になる。Rust は、checkout 直下の Git で無視された Cargo のキャッシュで、3 日間更新されていない `target` が候補になる。プロセスが使っている checkout は保持される。
+- Worktree は、リモート追跡ブランチに統合済みで、最後の Git 操作から 3 日以上経過したものが候補になる。認証済みの `gh` があれば、候補の判定に必要なリポジトリで既定ブランチの参照を取得し、マージ済み PR も照合する。ADR 用または提案用とパスやブランチ名で分かる worktree と、プロセスが使っている worktree は保持する。
+- Rust は、checkout 直下の Git で無視された Cargo のキャッシュで、3 日間更新されていない `target` が候補になる。プロセスが使っている checkout は保持される。
 
-定期実行と同じ範囲をプレビューするには、次のコマンドを使う。`--apply` を最初の引数に渡すと削除が実行される。古い `target` を削除して初めて条件を満たす worktree は、プレビューの worktree 候補に現れない。
+定期実行と同じ範囲をプレビューするには、次のコマンドを使う。`--apply` を最初の引数に渡すと、対象の参照を取得し、確認した候補を削除する。プレビューでは手元の参照を使う。古い `target` を削除して初めて条件を満たす worktree は、実行時の候補となる。
 
 ```sh
 "${DOTFILES:-$HOME/dotfiles}/bin/workspace-cleanup" \
