@@ -57,3 +57,5 @@ mod の型検査は、`.claude/mods/usage-hint` と `.claude/mods/task-marks` �
 ## Worktree と Rust のビルド成果物の片付け
 
 Claude Code、Codex、Gemini の [`workspace-cleanup` スキル](agents/skills/workspace-cleanup/SKILL.md) で、削除の条件と候補を確認できます。LaunchAgent (`com.tett23.workspace-cleanup`) の登録は `bootstrap.sh`（home-manager）で、`worktree-cleaner` の `~/.local/bin` への配置は `install.sh` で自動的に行われ、毎日 4 時 30 分に条件を満たした worktree と Rust の `target` を片付けます。実行結果は `~/Library/Logs/workspace-cleanup.log` に記録されます。
+
+認証済みの `gh` があれば、定期処理はマージ済み PR も照合します。ADR 用と提案用の worktree は保持します。

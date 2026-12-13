@@ -1,6 +1,6 @@
 # ADR 0149: Worktree と Rust のビルド成果物を定期的に片付ける
 
-Status: superseded [{"part":"実装すること (LaunchAgent の登録方法と worktree-cleaner の導入)","by":["docs/adr/0154-setup-workspace-cleanup.md"]}]
+Status: superseded [{"part":"実装すること (LaunchAgent の登録方法と worktree-cleaner の導入)","by":["docs/adr/0154-setup-workspace-cleanup.md"]},{"part":"実装すること (worktree の統合判定と保護条件)","by":["docs/adr/0162-clean-up-merged-pr-worktrees.md"]},{"part":"実装しないこと (リモート参照の更新と GitHub への問い合わせ)","by":["docs/adr/0162-clean-up-merged-pr-worktrees.md"]},{"part":"トレードオフ (squash merge の手動片付け)","by":["docs/adr/0162-clean-up-merged-pr-worktrees.md"]}]
 
 ## 文脈
 
