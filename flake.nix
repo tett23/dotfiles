@@ -73,6 +73,7 @@
           ".gemini/config/agents".source = link "antigravity/agents";
           # Claude Code と Codex で共有するスキル。管理していないスキルがあるので、スキルごとにリンクする (docs/adr/0118)
           ".claude/skills/doc-writing".source = link "agents/skills/doc-writing";
+          ".claude/skills/docs-ci".source = link "agents/skills/docs-ci";
           ".claude/skills/release".source = link "agents/skills/release";
           ".claude/skills/close-reading".source = link "agents/skills/close-reading";
           ".claude/skills/adr".source = link "agents/skills/adr";
@@ -83,6 +84,7 @@
           ".claude/skills/lean-dependencies".source = link "agents/skills/lean-dependencies";
           ".claude/skills/workspace-cleanup".source = link "agents/skills/workspace-cleanup";
           ".agents/skills/doc-writing".source = link "agents/skills/doc-writing";
+          ".agents/skills/docs-ci".source = link "agents/skills/docs-ci";
           ".agents/skills/release".source = link "agents/skills/release";
           ".agents/skills/close-reading".source = link "agents/skills/close-reading";
           ".agents/skills/adr".source = link "agents/skills/adr";
