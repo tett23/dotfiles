@@ -1,6 +1,6 @@
 # ADR 0156: 共通の指示を短くし、スキルの詳細は使う手順に絞って読む
 
-Status: proposed
+Status: accepted-pending
 
 ## 文脈
 
