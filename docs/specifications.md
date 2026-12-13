@@ -282,6 +282,7 @@ home-manager が、リポジトリ内のファイルへのシンボリックリ�
 - ADR の決まり (採択の記録、修正と破棄、adr-guard の入れ方、置き場所と名前、テンプレート、不変条件、精読、未実装の ADR の実装) は `adr` スキルに置く。
   リポジトリの初期化と既存 CI における文書だけの変更の判定手順は [docs-ci スキル](../agents/skills/docs-ci/SKILL.md) に置く。
   一次資料の取得、参考文献の扱い、一般調査・監査・性能調査の記録に使うテンプレートは [research スキル](../agents/skills/research/SKILL.md) に置く。
+  調査報告は監査の生ログを `docs/audits/` から、性能計測の生ログとプロファイラーの出力を `docs/benchmarks/` から、相対 Markdown リンクで参照する。
   不変条件は `I1`、受けいれ条件は `A1` と番号を振り、テストの名前の先頭に `ADR NNNN I1: ` (識別子では `adr<NNNN>_i<番号>_…`) を置く。空白とハイフンを使えない名前では `_` を使う ([ADR 0124](adr/0124-invariant-and-test-naming.md))。
   共通の指示には、実装の前に ADR を作ること、コミットした ADR はステータスの行を除いて変えないこと、レビューまでコミットしないこと、スキルの表の `adr` の行、チャットでの ADR の表記だけを残す ([ADR 0122](adr/0122-move-adr-rules-into-skill.md))。
 - ロードマップ (`docs/roadmap.md`) の書き方は `roadmap` スキルに置く。まだ無いものだけを書き、実装を終えた項目は消して仕様書に書く ([ADR 0125](adr/0125-roadmap-skill.md))。

@@ -51,6 +51,7 @@ mod の型検査は、`.claude/mods/usage-hint` と `.claude/mods/task-marks` �
 
 リポジトリの CI を設定するときは [docs-ci スキル](agents/skills/docs-ci/SKILL.md) を参照します。
 技術調査、監査、性能調査を書くときは [research スキル](agents/skills/research/SKILL.md) のテンプレートを使えます。
+調査報告から、`docs/audits/` の監査ログと `docs/benchmarks/` の計測ログやプロファイラーの出力にリンクします。
 
 ## Worktree と Rust のビルド成果物の片付け
 
