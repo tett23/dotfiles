@@ -66,5 +66,6 @@
       "- **Org-specific CLIs**: None configured — codex and claude appear in this project's transcripts but are general-purpose AI coding CLIs, not org-specific tools"
     ]
   },
-  "bashOutputMaxChars": 10000
+  "bashOutputMaxChars": 10000,
+  "skipWorkflowUsageWarning": true
 }
