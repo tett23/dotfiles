@@ -1,6 +1,6 @@
 # ADR 0161: 並行処理の設計検証で TLA+ と TLC を使う
 
-Status: accepted-pending
+Status: accepted
 
 ## 文脈
 
