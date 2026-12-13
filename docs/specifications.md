@@ -281,6 +281,7 @@ home-manager が、リポジトリ内のファイルへのシンボリックリ�
   Codex、Claude Code、Gemini CLI の共通指示には、いつも守る決まりと、スキルの使う場面および作業前に必要な要点を載せる ([ADR 0118](adr/0118-split-instructions-into-skills.md)、[ADR 0127](adr/0127-skills-table-in-shared-instructions.md))。
   `adr` と `lean-dependencies` の `SKILL.md` には作業に共通する決まりと参照先を置き、用途ごとの手順は各スキルの `references/` に置く。調査の資料集めは差分やログの該当箇所から始め、精読では決めた範囲を通読する ([ADR 0156](adr/0156-load-skill-details-on-demand.md))。
 - ADR の決まり (採択の記録、修正と破棄、adr-guard の入れ方、置き場所と名前、テンプレート、不変条件、精読、未実装の ADR の実装) は `adr` スキルに置く。
+  一括実装では `adr-guard unimplemented --status` で候補を列挙し、対象の本文と判断に必要な関連 ADR を読む。親エージェントは判断の根拠を渡し、実装担当が担当範囲のソースとテストを調べる。長いテストログは作業用ファイルに保存し、診断に必要な範囲から読み、完了時には統合した状態で必要な検査を行う ([ADR 0157](adr/0157-scope-context-during-adr-implementation.md))。
   リポジトリの初期化と既存 CI における文書だけの変更の判定手順は [docs-ci スキル](../agents/skills/docs-ci/SKILL.md) に置く。
   一次資料の取得、参考文献の扱い、一般調査・監査・性能調査の記録に使うテンプレートは [research スキル](../agents/skills/research/SKILL.md) に置く。
   不変条件は `I1`、受けいれ条件は `A1` と番号を振り、テストの名前の先頭に `ADR NNNN I1: ` (識別子では `adr<NNNN>_i<番号>_…`) を置く。空白とハイフンを使えない名前では `_` を使う ([ADR 0124](adr/0124-invariant-and-test-naming.md))。
