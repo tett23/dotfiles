@@ -281,11 +281,13 @@ home-manager が、リポジトリ内のファイルへのシンボリックリ�
   共通の指示 (`.claude/CLAUDE.md`、`codex/AGENTS.md`) には、いつも守る決まりと、スキルの表 (使うときと使いかたの要点) だけを書く。手順の全文はスキルに書く ([ADR 0118](adr/0118-split-instructions-into-skills.md)、[ADR 0127](adr/0127-skills-table-in-shared-instructions.md))。
 - ADR の決まり (採択の記録、修正と破棄、adr-guard の入れ方、置き場所と名前、テンプレート、不変条件、精読、未実装の ADR の実装) は `adr` スキルに置く。
   リポジトリの初期化と既存 CI における文書だけの変更の判定手順は [docs-ci スキル](../agents/skills/docs-ci/SKILL.md) に置く。
+  一次資料の取得、参考文献の扱い、一般調査・監査・性能調査の記録に使うテンプレートは [research スキル](../agents/skills/research/SKILL.md) に置く。
   不変条件は `I1`、受けいれ条件は `A1` と番号を振り、テストの名前の先頭に `ADR NNNN I1: ` (識別子では `adr<NNNN>_i<番号>_…`) を置く。空白とハイフンを使えない名前では `_` を使う ([ADR 0124](adr/0124-invariant-and-test-naming.md))。
   共通の指示には、実装の前に ADR を作ること、コミットした ADR はステータスの行を除いて変えないこと、レビューまでコミットしないこと、スキルの表の `adr` の行、チャットでの ADR の表記だけを残す ([ADR 0122](adr/0122-move-adr-rules-into-skill.md))。
 - ロードマップ (`docs/roadmap.md`) の書き方は `roadmap` スキルに置く。まだ無いものだけを書き、実装を終えた項目は消して仕様書に書く ([ADR 0125](adr/0125-roadmap-skill.md))。
 - `workspace-cleanup` スキルは、使い終わった worktree と Rust のビルド成果物の片付け方を示す。macOS のユーザー LaunchAgent (`com.tett23.workspace-cleanup`) は `flake.nix` の `launchd.agents.workspace-cleanup` で管理され、`bootstrap.sh` (`darwin-rebuild switch`) で自動登録されて毎日 4 時 30 分に `bin/workspace-cleanup --apply` を実行する (`worktree-cleaner` は `install.sh` が未導入時に `~/.local/bin` へ入れる)。最後に取得したリモート追跡ブランチに統合済みで Git の操作から 3 日が経過した worktree と、checkout の直下にあり 3 日間更新されていない Cargo のキャッシュを対象とする。プロセスが使っている checkout は保持する ([ADR 0149](adr/0149-workspace-cleanup-skill.md)、[ADR 0154](adr/0154-setup-workspace-cleanup.md))。
 - `bin/tmp-cleanup` は `/private/tmp` (または指定ディレクトリ) のうち 3 日 (`--min-days` で変更可) 以上更新されていない自分所有の通常ファイルとディレクトリを片付ける (`--apply` なしはプレビューのみ)。macOS のユーザー LaunchAgent (`com.tett23.tmp-cleanup`) は `flake.nix` の `launchd.agents.tmp-cleanup` で管理され、毎日 4 時 45 分に `bin/tmp-cleanup --apply /private/tmp` を実行する。シンボリックリンク、ソケット、名前付きパイプ、他ユーザー所有の項目、または `lsof` でプロセスが使用中の項目は保持する ([ADR 0155](adr/0155-tmp-cleanup.md))。
+- `docs/` の標準の構成 (`adr/`、`specifications.md`、`roadmap.md`、`budgets.md`、`glossary.md`、`research/`、`audits/`、`benchmarks/`) と、モノレポのモジュールごとの構成を、共通の指示の「docs/ の構成」に書く。
   標準の構成の `docs/` の中だけの変更では CI のビルドとテストを省き、`docs/budgets.md` の変更では予算の確かめを省かない ([ADR 0129](adr/0129-standard-docs-layout.md))。
 - 監査は、セキュリティの `security-audit` と、ADR 違反と予算違反の `conformance-audit` のスキルで、`auditor` に任せて行う。指摘は変えずに、`docs/audits/` があるか指示者が求めたときは記録し、ほかはチャットで返す。
   予算は ADR の受けいれ条件と `docs/budgets.md` の両方に書き、食い違うときは ADR を正とする ([ADR 0126](adr/0126-audit-skill.md))。
