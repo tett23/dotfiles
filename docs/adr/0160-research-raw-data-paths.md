@@ -1,6 +1,6 @@
 # ADR 0160: 調査の報告から監査と性能計測の生データを参照する
 
-Status: proposed
+Status: accepted
 
 ## 文脈
 
