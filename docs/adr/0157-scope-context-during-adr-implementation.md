@@ -1,6 +1,6 @@
 # ADR 0157: ADR の実装で読む資料とログを必要な範囲に絞る
 
-Status: proposed
+Status: accepted-pending
 
 ## 文脈
 
