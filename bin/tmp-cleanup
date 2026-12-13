@@ -82,7 +82,7 @@ fi
 user_id=$(id -u) || exit 1
 
 find_bin=/usr/bin/find
-[ -x "$find_bin" ] || find_bin=find
+[ -x "$find_bin" ] || find_bin='find'
 
 lsof_bin=${TMP_CLEANUP_LSOF:-/usr/sbin/lsof}
 if [ ! -x "$lsof_bin" ]; then

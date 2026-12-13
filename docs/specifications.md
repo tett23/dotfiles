@@ -276,10 +276,12 @@ home-manager が、リポジトリ内のファイルへのシンボリックリ�
 - 指示の文 (`.claude/CLAUDE.md`、`codex/AGENTS.md`、スキル、エージェントの定義) は、エージェントに作業を頼んで報告を受ける人を「指示者」、リポジトリの決まりを決めて手作業の確かめや設定を受け持つ人を「メンテナー」と呼び分ける ([ADR 0146](adr/0146-requester-and-maintainer-terms.md))。
   `lua-lsp` は、メモリをリークするので、直るまで無効にしている (`enabledPlugins` で `false`。[ADR 0137](adr/0137-disable-lua-lsp-plugin-for-now.md))。ほかのプラグインは有効にしない。`example-skills` は使わないスキルが多いので外した ([ADR 0116](adr/0116-remove-example-skills-plugin.md))。
 - 成功した Bash のコマンドの出力は、10000 文字まで文脈に受け取る (`.claude/settings.json` の `bashOutputMaxChars`)。超えた出力はファイルに保存され、先頭の 2000 文字までのプレビューとパスを受け取る。
-  読み戻しの窓も 10000 文字になる ([ADR 0119](adr/0119-claude-bash-output-limit.md))。
+  読み戻せる範囲も 10000 文字になる ([ADR 0119](adr/0119-claude-bash-output-limit.md))。
 - 文書の書き方 (`doc-writing`)、タグとリリース (`release`)、精読 (`close-reading`) は、全リポジトリ共通の指示から分けたスキルで、`agents/skills/` に置き、Claude Code と Codex で共有する。
   共通の指示 (`.claude/CLAUDE.md`、`codex/AGENTS.md`) には、いつも守る決まりと、スキルの表 (使うときと使いかたの要点) だけを書く。手順の全文はスキルに書く ([ADR 0118](adr/0118-split-instructions-into-skills.md)、[ADR 0127](adr/0127-skills-table-in-shared-instructions.md))。
 - ADR の決まり (採択の記録、修正と破棄、adr-guard の入れ方、置き場所と名前、テンプレート、不変条件、精読、未実装の ADR の実装) は `adr` スキルに置く。
+  リポジトリの初期化と既存 CI における文書だけの変更の判定手順は [docs-ci スキル](../agents/skills/docs-ci/SKILL.md) に置く。
+  一次資料の取得、参考文献の扱い、一般調査・監査・性能調査の記録に使うテンプレートは [research スキル](../agents/skills/research/SKILL.md) に置く。
   不変条件は `I1`、受けいれ条件は `A1` と番号を振り、テストの名前の先頭に `ADR NNNN I1: ` (識別子では `adr<NNNN>_i<番号>_…`) を置く。空白とハイフンを使えない名前では `_` を使う ([ADR 0124](adr/0124-invariant-and-test-naming.md))。
   共通の指示には、実装の前に ADR を作ること、コミットした ADR はステータスの行を除いて変えないこと、レビューまでコミットしないこと、スキルの表の `adr` の行、チャットでの ADR の表記だけを残す ([ADR 0122](adr/0122-move-adr-rules-into-skill.md))。
 - ロードマップ (`docs/roadmap.md`) の書き方は `roadmap` スキルに置く。まだ無いものだけを書き、実装を終えた項目は消して仕様書に書く ([ADR 0125](adr/0125-roadmap-skill.md))。
