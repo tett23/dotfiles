@@ -1,6 +1,6 @@
 # ADR 0164: 対話シェルの PATH で `~/.local/bin` を mise より前に置く
 
-Status: proposed
+Status: accepted-pending
 
 ## 文脈
 
