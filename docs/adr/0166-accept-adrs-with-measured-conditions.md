@@ -1,6 +1,6 @@
 # ADR 0166: CI とベンチマークで確かめる受けいれ条件を待たずに採択し、満たさないときは issue を自動で立てる
 
-Status: proposed
+Status: accepted-pending
 
 ## 文脈
 
