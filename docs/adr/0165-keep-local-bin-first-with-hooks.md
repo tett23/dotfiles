@@ -1,6 +1,6 @@
 # ADR 0165: `~/.local/bin` をプロンプトと `cd` のたびに mise の前へ戻す
 
-Status: proposed
+Status: accepted-pending
 
 ## 文脈
 
