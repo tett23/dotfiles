@@ -22,7 +22,7 @@ ADR は、サブエージェントに書かせず、既定のモデルで書く�
 ## 用途ごとの手順
 
 - ADR を書くか直す前に、[起案と精読](references/writing.md)を読む。
-- 採択、ステータスの変更、破棄、後続の ADR による修正の記録には、[採択と状態の遷移](references/status.md)を読む。
+- 採択、ステータスの変更、破棄、後続の ADR による修正の記録には、[採択と状態の遷移](references/status.md)を読む。CI やベンチマークで確かめる受けいれ条件が残る ADR を `accepted` にするときも読む。
 - リポジトリに adr-guard を入れるときは、[adr-guard の導入](references/setup.md)を読む。
 - 採択済みの ADR を実装するときは、[実装の手順](references/implementation.md)と対象の ADR を読む。
 
