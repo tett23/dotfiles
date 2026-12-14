@@ -104,7 +104,8 @@ home-manager が、リポジトリ内のファイルへのシンボリックリ�
   [ADR 0043](adr/0043-remove-vimbackup-and-zshrc-mine.md)) に書く。補完のキャッシュは `~/.cache/zsh/zcompdump` に置く。
 - PATH 以外の環境変数 (`LANG`・`EDITOR`・`XDG_*`・`MISE_TRUSTED_CONFIG_PATHS`) は `~/.zshenv` で設定し、`zsh -c` などの非対話のシェルにも届ける。
   PATH は `~/.zshenv` では変えず、`zsh/exports.sh` (`.zshrc` から読む) で設定する ([ADR 0055](adr/0055-improvements-2026-10-13.md)。理由は [ADR 0010](adr/0010-fix-zsh-fzf-audit.md))。
-- PATH の優先順位は、mise → `~/.local/bin`・`~/bin` → home-manager → Nix 本体 → システムの順 ([ADR 0023](adr/0023-fix-remaining-audit-items-2.md))。
+- PATH の優先順位は、`~/.local/bin` → mise → `~/bin` → home-manager → Nix 本体 → システムの順 ([ADR 0023](adr/0023-fix-remaining-audit-items-2.md)、`~/.local/bin` の位置は [ADR 0164](adr/0164-local-bin-before-mise.md))。
+  `~/.local/bin` は、プロンプトの前と `cd` の後に mise のディレクトリの直前へ戻す。direnv が足したものは `~/.local/bin` より前に残る ([ADR 0165](adr/0165-keep-local-bin-first-with-hooks.md))。
   `bin/` と、ghcup で入れたツールの `~/.ghcup/bin` は末尾に足す (`~/.ghcup/env` は PATH の先頭に入れるので読まない。[ADR 0050](adr/0050-ghc-cabal-via-ghcup.md))。
   bun でグローバルに入れたコマンドの置き場所 (`~/.cache/.bun/bin`。`bun pm bin -g`) も、あれば末尾に足す ([ADR 0071](adr/0071-bun-global-bin-path.md))。
 - nix-daemon.sh は読み込まない (tmux の中で `NIX_PROFILES` が上書きされるのを防ぐ。[ADR 0020](adr/0020-stop-sourcing-nix-daemon-sh.md))。
