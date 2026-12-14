@@ -14,8 +14,10 @@ source $DOTFILES/zsh/langs/go.sh
 source $DOTFILES/zsh/langs/ruby.sh
 source $DOTFILES/zsh/langs/scala.sh
 
-# 言語/ツールは mise で一元管理。langs/* の後に activate して shims を最優先にする
+# 言語/ツールは mise で一元管理。langs/* の後に activate して mise の shims を ~/bin より前にする
 __cached_eval mise mise activate zsh
+# ~/.local/bin を mise の前へ戻す。mise のフックの後に、プロンプトの前と cd の後にも動く (docs/adr/0164, docs/adr/0165)
+source $DOTFILES/zsh/lib/local-bin-first.zsh
 
 source $DOTFILES/zsh/plugins.sh
 # compinit はプラグインの fpath 追加より後に実行する
@@ -28,5 +30,5 @@ source $DOTFILES/zsh/lib/tmux-osc7.zsh # tmux の中で今のディレクトリ�
 
 __cached_eval direnv direnv hook zsh
 
-# ~/.local/bin は exports.sh で PATH に入っている。uv のインストーラが追記する
-# `. ~/.local/bin/env` は ~/.local/bin を PATH の先頭に足し mise より優先させるので読み込まない (docs/adr/0023)
+# ~/.local/bin は上の local-bin-first.zsh で mise の前に戻している。uv のインストーラが追記する
+# `. ~/.local/bin/env` は PATH の先頭に足して mise のフックの後の並びを崩すので読み込まない (docs/adr/0023, docs/adr/0165)

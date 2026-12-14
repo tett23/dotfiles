@@ -1,6 +1,6 @@
 # ADR 0164: 対話シェルの PATH で `~/.local/bin` を mise より前に置く
 
-Status: superseded-pending [{"part":"調査した事項","by":["docs/adr/0165-keep-local-bin-first-with-hooks.md"]},{"part":"実装すること","by":["docs/adr/0165-keep-local-bin-first-with-hooks.md"]},{"part":"不変条件","by":["docs/adr/0165-keep-local-bin-first-with-hooks.md"]},{"part":"受けいれ条件","by":["docs/adr/0165-keep-local-bin-first-with-hooks.md"]}]
+Status: superseded [{"part":"調査した事項","by":["docs/adr/0165-keep-local-bin-first-with-hooks.md"]},{"part":"実装すること","by":["docs/adr/0165-keep-local-bin-first-with-hooks.md"]},{"part":"不変条件","by":["docs/adr/0165-keep-local-bin-first-with-hooks.md"]},{"part":"受けいれ条件","by":["docs/adr/0165-keep-local-bin-first-with-hooks.md"]}]
 
 ## 文脈
 
