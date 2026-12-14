@@ -1,0 +1,150 @@
+#!/bin/sh
+#
+# report-ci-failure - 失敗した CI の確認を、ラベル ci-failure の issue にまとめる (docs/adr/0166)。
+#
+#   使い方: report-ci-failure <release|fuzz|scheduled|bench> <名前> <失敗の項目のファイル>
+#           report-ci-failure --run <実行の番号> <fuzz|scheduled>
+#
+# 一つ目 (ファイルの形) は、ファイルの空白でない文字を含む一行を一つの項目として読み、題の同じ開いた issue があれば
+# 番号の最も小さいものにコメントし、無ければ作る。本文のコミットと実行の URL は GITHUB_* の環境変数から作る。
+# 二つ目 (実行の形) は、GH_REPO の終わった Actions の実行のジョブを読み、結論が success、skipped、neutral の
+# どれでもないジョブごとに、一つ目と同じ手順で issue を書く。本文のコミットと URL は、その実行のものを使う。
+# 標準出力には、書いた issue ごとに `<題>: created #<番号>` か `<題>: commented #<番号>` を一行で出す。
+# gh のどれかの呼び出しが失敗したら、その時点で終了コード 1 で終わる。issue は閉じない。
+set -u
+
+label=ci-failure
+
+usage() {
+  cat <<'EOF'
+Usage: bin/report-ci-failure <release|fuzz|scheduled|bench> <name> <failures-file>
+       bin/report-ci-failure --run <run-id> <fuzz|scheduled>
+
+Open or update a ci-failure issue for a failed release check, scheduled fuzz run,
+scheduled workflow job, or one-off benchmark comparison.
+Each line of <failures-file> with a non-blank character is one failed check.
+A file without such lines does nothing.
+An open ci-failure issue with the same title gets a comment instead of a new issue.
+Requires GITHUB_SHA, GITHUB_SERVER_URL, GITHUB_REPOSITORY and GITHUB_RUN_ID.
+
+With --run, read the jobs of a finished Actions run of GH_REPO and open or
+update one ci-failure issue for each job whose conclusion is not success,
+skipped or neutral. The issue body names the commit and the URL of that run.
+EOF
+}
+
+die() {
+  printf 'report-ci-failure: %s\n' "$1" >&2
+  exit 1
+}
+
+# 種類と名前から題を決める (docs/adr/0166 の「題の形」)
+title_of() {
+  case $1 in
+  release) printf '配布 CI の確認の失敗: %s' "$2" ;;
+  fuzz) printf '定期の fuzz の失敗: %s' "$2" ;;
+  scheduled) printf '定期の CI の失敗: %s' "$2" ;;
+  bench) printf 'ベンチマークの比較の失敗: %s' "$2" ;;
+  esac
+}
+
+# 題、項目 (改行で区切る)、コミット、実行の URL を受け、題の同じ開いた issue にコメントするか issue を作る
+report() {
+  title=$1 items=$2 commit=$3 run_url=$4
+  body=$(
+    printf '%s\n\n' '次の確認が失敗した。'
+    printf '%s\n' "$items" | sed 's/^/- /'
+    printf '\n%s\n' "- コミット: $commit"
+    printf '%s\n' "- 実行: $run_url"
+  )
+  gh label create "$label" --color B60205 \
+    --description '配布 CI の確認、定期の fuzz、定期の CI、ベンチマークの比較の失敗 (bin/report-ci-failure)' --force >/dev/null ||
+    die 'gh label create が失敗しました'
+  list=$(gh issue list --state open --label "$label" --search "$title in:title" --json number,title) ||
+    die 'gh issue list が失敗しました'
+  number=$(printf '%s\n' "$list" | jq -r --arg t "$title" '[.[] | select(.title == $t) | .number] | min // empty') ||
+    die 'gh issue list の結果を読めません'
+  if [ -n "$number" ]; then
+    gh issue comment "$number" --body "$body" >/dev/null || die 'gh issue comment が失敗しました'
+    printf '%s: commented #%s\n' "$title" "$number"
+  else
+    url=$(gh issue create --title "$title" --label "$label" --body "$body") || die 'gh issue create が失敗しました'
+    url=$(printf '%s\n' "$url" | sed -n '$p')
+    printf '%s: created #%s\n' "$title" "${url##*/}"
+  fi
+}
+
+# --- 実行の形 -------------------------------------------------------------------
+if [ $# -ge 1 ] && [ "$1" = --run ]; then
+  [ $# -eq 3 ] || {
+    usage >&2
+    exit 1
+  }
+  run_id=$2 kind=$3
+  case $kind in
+  fuzz | scheduled) ;;
+  *) die "実行の形の種類は fuzz か scheduled です: $kind" ;;
+  esac
+  case $run_id in
+  '' | *[!0-9]* | 0*) die "実行の番号が正の整数ではありません: $run_id" ;;
+  esac
+  [ -n "${GH_REPO:-}" ] || die 'GH_REPO が空です'
+
+  run=$(gh api "repos/{owner}/{repo}/actions/runs/$run_id") || die 'gh api (実行) が失敗しました'
+  fields=$(printf '%s\n' "$run" | jq -r '(.path | sub(".*/"; "")), .head_sha, .html_url') ||
+    die '実行の情報を読めません'
+  workflow=$(printf '%s\n' "$fields" | sed -n 1p)
+  head_sha=$(printf '%s\n' "$fields" | sed -n 2p)
+  html_url=$(printf '%s\n' "$fields" | sed -n 3p)
+
+  pages=$(gh api "repos/{owner}/{repo}/actions/runs/$run_id/jobs?per_page=100" --paginate --slurp) ||
+    die 'gh api (ジョブ) が失敗しました'
+  # 失敗したジョブを一行に一つの JSON で出す (名前や URL に改行があっても一行に収まる)
+  failed=$(printf '%s\n' "$pages" | jq -c '.[].jobs[] | select(.conclusion as $c | ["success", "skipped", "neutral"] | index($c) | not)
+    | {name, item: "\(.name): \(.conclusion) (\(.html_url))"}') || die 'ジョブの一覧を読めません'
+  [ -n "$failed" ] || exit 0
+
+  nl='
+'
+  rest=$failed$nl
+  while [ -n "$rest" ]; do
+    line=${rest%%"$nl"*}
+    rest=${rest#*"$nl"}
+    job=$(printf '%s\n' "$line" | jq -r .name) || die 'ジョブの名前を読めません'
+    item=$(printf '%s\n' "$line" | jq -r .item) || die 'ジョブの項目を読めません'
+    if [ "$kind" = scheduled ]; then name=$workflow/$job; else name=$job; fi
+    report "$(title_of "$kind" "$name")" "$item" "$head_sha" "$html_url"
+  done
+  exit 0
+fi
+
+# --- ファイルの形 ---------------------------------------------------------------
+if [ $# -eq 1 ] && [ "$1" = --help ]; then
+  usage
+  exit 0
+fi
+[ $# -eq 3 ] || {
+  usage >&2
+  exit 1
+}
+kind=$1 name=$2 file=$3
+case $kind in
+release | fuzz | scheduled | bench) ;;
+*) die "種類は release、fuzz、scheduled、bench のどれかです: $kind" ;;
+esac
+[ -f "$file" ] && [ -r "$file" ] || die "失敗の項目のファイルを読めません: $file"
+for var in GITHUB_SHA GITHUB_SERVER_URL GITHUB_REPOSITORY GITHUB_RUN_ID; do
+  eval "value=\${$var:-}"
+  [ -n "$value" ] || die "$var が空です"
+done
+
+# grep は、合う行が無ければ 1、読めなければ 2 以上で終わる
+status=0
+items=$(grep '[^[:space:]]' "$file") || status=$?
+case $status in
+0) ;;
+1) exit 0 ;;
+*) die "失敗の項目のファイルを読めません: $file" ;;
+esac
+
+report "$(title_of "$kind" "$name")" "$items" "$GITHUB_SHA" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
