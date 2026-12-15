@@ -89,4 +89,5 @@ CLI を追加または変更するときは、対象のコマンドやサブコ�
 - ADR の書き換えは、その書き換えだけの一つのコミットにし、pre-commit hook は `ADR_GUARD_ALLOW=<理由>`、CI はコミットのメッセージのトレーラー `ADR-Guard-Allow: <理由>` で許す。理由には、この決まりを決めた ADR を `dotfiles ADR 0124` と書く。
 - ほかのリポジトリ (Golem など) の書き換えは、そのリポジトリで、そのリポジトリの ADR を作って行う。その ADR で、そのリポジトリの `CLAUDE.md` などにある同じ決まりも直す。
 
-ADR を書いた後は、各段落の冒頭文を順に読んで論の流れを確かめる。指示者のレビューに出す前に、`close-reading` スキルで ADR を精読し、指摘を直す。素読みはサブエージェントに任せてよい。
+ADR を書いた後は、各段落の冒頭文を順に読んで論の流れを確かめ、`adr-guard check-status` と `adr-guard check-numbers` でステータス行と番号重複を確かめる（重複時は `adr-guard renumber --dry-run` で計画を確認した上で `renumber` を使う）。
+指示者のレビューに出す前に、`close-reading` スキルで ADR を精読し、指摘を直す。素読みはサブエージェントに任せてよい。

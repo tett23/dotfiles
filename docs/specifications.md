@@ -84,7 +84,7 @@ home-manager が、リポジトリ内のファイルへのシンボリックリ�
 | `~/.codex/agents` | `codex/agents/` ([ADR 0117](adr/0117-codex-model-roles.md)) |
 | `~/.gemini/settings.json`、`~/.gemini/GEMINI.md`、`~/.gemini/agents` | `gemini/settings.json`、`gemini/GEMINI.md`、`gemini/agents/` ([ADR 0150](adr/0150-gemini-cli-config.md)、[ADR 0151](adr/0151-antigravity-config.md)、[ADR 0152](adr/0152-antigravity-model-tiers.md)) |
 | `~/.gemini/config/hooks.json`、`~/.gemini/config/agents` | `antigravity/hooks.json`、`antigravity/agents/` ([ADR 0151](adr/0151-antigravity-config.md)、[ADR 0152](adr/0152-antigravity-model-tiers.md)) |
-| `~/.claude/skills/<名前>`、`~/.agents/skills/<名前>` (`doc-writing`・`release`・`close-reading`・`adr`・`context-restore`・`roadmap`・`security-audit`・`conformance-audit`・`lean-dependencies`・`tla-plus`・`workspace-cleanup`) | `agents/skills/<名前>/` (Claude Code・Codex・Gemini CLI・Antigravity で共有する。ほかのスキルは管理しない。[ADR 0118](adr/0118-split-instructions-into-skills.md)、[ADR 0122](adr/0122-move-adr-rules-into-skill.md)、[ADR 0123](adr/0123-context-restore-skill.md)、[ADR 0125](adr/0125-roadmap-skill.md)、[ADR 0126](adr/0126-audit-skill.md)、[ADR 0147](adr/0147-lean-dependencies-skill.md)、[ADR 0148](adr/0148-lean-dependencies-at-scale.md)、[ADR 0149](adr/0149-workspace-cleanup-skill.md)、[ADR 0150](adr/0150-gemini-cli-config.md)、[ADR 0151](adr/0151-antigravity-config.md)) |
+| `~/.claude/skills/<名前>`、`~/.agents/skills/<名前>` (`human-device`・`doc-writing`・`release`・`close-reading`・`adr`・`context-restore`・`roadmap`・`security-audit`・`conformance-audit`・`lean-dependencies`・`tla-plus`・`workspace-cleanup`) | `agents/skills/<名前>/` (Claude Code・Codex・Gemini CLI・Antigravity で共有する。ほかのスキルは管理しない。[ADR 0118](adr/0118-split-instructions-into-skills.md)、[ADR 0122](adr/0122-move-adr-rules-into-skill.md)、[ADR 0123](adr/0123-context-restore-skill.md)、[ADR 0125](adr/0125-roadmap-skill.md)、[ADR 0126](adr/0126-audit-skill.md)、[ADR 0147](adr/0147-lean-dependencies-skill.md)、[ADR 0148](adr/0148-lean-dependencies-at-scale.md)、[ADR 0149](adr/0149-workspace-cleanup-skill.md)、[ADR 0150](adr/0150-gemini-cli-config.md)、[ADR 0151](adr/0151-antigravity-config.md)、[ADR 0167](adr/0167-human-device-skill.md)) |
 | `~/.config/nvim`、`~/.config/karabiner`                                                       | `nvim/`、`karabiner/`                              |
 | `~/.config/gh/config.yml` | `gh/config.yml` (認証情報を持つ `hosts.yml` は管理しない。[ADR 0112](adr/0112-gh-config-in-dotfiles.md)) |
 | `~/.config/bat/config`、`~/.config/ghostty/config`、`~/.config/mise/config.toml`、`~/.config/mise/mise.lock` | `bat/config`、`ghostty/config`、`mise/config.toml`、`mise/mise.lock` ([ADR 0134](adr/0134-mise-lockfile-checksums.md)) |
@@ -269,20 +269,23 @@ home-manager が、リポジトリ内のファイルへのシンボリックリ�
 
 ## Claude Code
 
-- 全リポジトリ共通のサブエージェントは `.claude/agents/` に置き、モデルを固定する: `auditor` (Fable。ADR と実装・テストの乖離の調査、セキュリティ監査、指示者が Fable を明示して頼んだ作業)・
-  `reader` (Sonnet。外部のリポジトリや長いログを読む、確かめのスクリプト、機械的な実装)・`runner` (Haiku。テストや確かめを動かして数える、検索、CI の確認)。
+- 全リポジトリ共通のサブエージェントは `.claude/agents/` に置き、モデルを固定する: `tier1` (Fable。厳密な監査、高難度精読、複雑設計、難題調査、指示者が Fable または tier1 を明示して頼んだ作業)・
+  `tier2` (Opus。外部リポジトリや長いログの読解、標準調査、標準精読、設計、コードとテストの実装、リリースノート作成)・`tier3` (Haiku。テスト、lint、ベンチマーク、プロファイラ実行と集計、検索、状態採取、CI の確認)。推論の強さ (`effort`) は明示的な指定が無い限り各モデルの既定値を使う ([ADR 0168](adr/0168-define-human-and-agent-tier-devices.md))。
   既定のモデルは Opus で、使い分けは `.claude/CLAUDE.md` の「モデルの使い分け」に書く ([ADR 0111](adr/0111-claude-agents-in-dotfiles.md))。
   サブエージェントは答えと根拠だけを返し、メインのエージェントは、判断が要るときと重要な進捗のときだけ指示者に報告する ([ADR 0145](adr/0145-terse-subagent-reports.md))。
 - メンテナーの設定は `.claude/settings.json`、全リポジトリ共通の指示は `.claude/CLAUDE.md`。
 - 指示の文 (`.claude/CLAUDE.md`、`codex/AGENTS.md`、スキル、エージェントの定義) は、エージェントに作業を頼んで報告を受ける人を「指示者」、リポジトリの決まりを決めて手作業の確かめや設定を受け持つ人を「メンテナー」と呼び分ける ([ADR 0146](adr/0146-requester-and-maintainer-terms.md))。
+  また、共通指示の「原則」に `human-device`、および三種のエージェントティア (`tier1`、`tier2`、`tier3`) の定義と用途 ([ADR 0168](adr/0168-define-human-and-agent-tier-devices.md))、下位ティア優先・段階的エスカレーション・非ブロッキングのルーティング基準 ([ADR 0169](adr/0169-device-routing-and-escalation.md)) を置く。リモートへの push、ブランチのマージ、タグ作成、および Issue や PR の公開投稿はどのデバイスで実行してもよい。
   `lua-lsp` は、メモリをリークするので、直るまで無効にしている (`enabledPlugins` で `false`。[ADR 0137](adr/0137-disable-lua-lsp-plugin-for-now.md))。ほかのプラグインは有効にしない。`example-skills` は使わないスキルが多いので外した ([ADR 0116](adr/0116-remove-example-skills-plugin.md))。
 - 成功した Bash のコマンドの出力は、10000 文字まで文脈に受け取る (`.claude/settings.json` の `bashOutputMaxChars`)。超えた出力はファイルに保存され、先頭の 2000 文字までのプレビューとパスを受け取る。
   読み戻せる範囲も 10000 文字になる ([ADR 0119](adr/0119-claude-bash-output-limit.md))。
-- 文書の書き方 (`doc-writing`)、タグとリリース (`release`)、精読 (`close-reading`) は、全リポジトリ共通の指示から分けたスキルで、`agents/skills/` に置き、Claude Code と Codex で共有する。
+- `human-device` ([ADR 0167](adr/0167-human-device-skill.md))、文書の書き方 (`doc-writing`)、タグとリリース (`release`。リリースノートは `tier2` が書く)、精読 (`close-reading`) は、全リポジトリ共通の指示から分けたスキルで、`agents/skills/` に置き、Claude Code と Codex で共有する。
+  `human-device` は非同期・低速デバイス前提で推測して進め、確認を省き、手作業を迂回して問いを一度にまとめる手順を示し、指示者やメンテナーの確認・手作業を求める手順を持つ各スキルから参照する ([ADR 0167](adr/0167-human-device-skill.md))。
   Codex、Claude Code、Gemini CLI の共通指示には、いつも守る決まりと、スキルの使う場面および作業前に必要な要点を載せる ([ADR 0118](adr/0118-split-instructions-into-skills.md)、[ADR 0127](adr/0127-skills-table-in-shared-instructions.md))。
   `adr` と `lean-dependencies` の `SKILL.md` には作業に共通する決まりと参照先を置き、用途ごとの手順は各スキルの `references/` に置く。調査の資料集めは差分やログの該当箇所から始め、精読では決めた範囲を通読する ([ADR 0156](adr/0156-load-skill-details-on-demand.md))。
 - ADR の決まり (採択の記録、修正と破棄、adr-guard の入れ方、置き場所と名前、テンプレート、不変条件、精読、未実装の ADR の実装) は `adr` スキルに置く。
-  一括実装では `adr-guard unimplemented --status` で候補を列挙し、対象の本文と判断に必要な関連 ADR を読む。親エージェントは判断の根拠を渡し、実装担当が担当範囲のソースとテストを調べる。長いテストログは作業用ファイルに保存し、診断に必要な範囲から読み、完了時には統合した状態で必要な検査を行う ([ADR 0157](adr/0157-scope-context-during-adr-implementation.md))。
+  ADR の作成と実装は、指示者の指定がなければサブエージェントで行う ([ADR 0170](adr/0170-default-subagents-for-adr-tasks.md))。
+  一括実装では `adr-guard unimplemented --status` と `adr-guard deps --unimplemented --order` (`depends` 構文、基準ディレクトリ横断の `--recursive`、絞り込みの `--scope`、`context`、`trace`、`fix`、`check-status`、`check-numbers`、`renumber`、`--ai`、`help <subcommand>` を含む。[ADR 0171](adr/0171-update-adr-skill-for-adr-guard-017.md)) で候補と依存順を確かめ、対象の本文と判断に必要な関連 ADR を読む。親エージェントは判断の根拠を渡し、実装担当が担当範囲のソースとテストを調べる。長いテストログは作業用ファイルに保存し、診断に必要な範囲から読み、完了時には統合した状態で必要な検査を行う ([ADR 0157](adr/0157-scope-context-during-adr-implementation.md))。
   リポジトリの初期化と既存 CI における文書だけの変更の判定手順は [docs-ci スキル](../agents/skills/docs-ci/SKILL.md) に置く。
   一次資料の取得、参考文献の扱い、一般調査・監査・性能調査の記録に使うテンプレートは [research スキル](../agents/skills/research/SKILL.md) に置く。
   不変条件は `I1`、受けいれ条件は `A1` と番号を振り、テストの名前の先頭に `ADR NNNN I1: ` (識別子では `adr<NNNN>_i<番号>_…`) を置く。空白とハイフンを使えない名前では `_` を使う ([ADR 0124](adr/0124-invariant-and-test-naming.md))。
@@ -293,9 +296,9 @@ home-manager が、リポジトリ内のファイルへのシンボリックリ�
 - `bin/tmp-cleanup` は `/private/tmp` (または指定ディレクトリ) のうち 3 日 (`--min-days` で変更可) 以上更新されていない自分所有の通常ファイルとディレクトリを片付ける (`--apply` なしはプレビューのみ)。macOS のユーザー LaunchAgent (`com.tett23.tmp-cleanup`) は `flake.nix` の `launchd.agents.tmp-cleanup` で管理され、毎日 4 時 45 分に `bin/tmp-cleanup --apply /private/tmp` を実行する。シンボリックリンク、ソケット、名前付きパイプ、他ユーザー所有の項目、または `lsof` でプロセスが使用中の項目は保持する ([ADR 0155](adr/0155-tmp-cleanup.md))。
 - `docs/` の標準の構成 (`adr/`、`specifications.md`、`roadmap.md`、`budgets.md`、`glossary.md`、`research/`、`audits/`、`benchmarks/`) と、モノレポのモジュールごとの構成を、共通の指示の「docs/ の構成」に書く。
   標準の構成の `docs/` の中だけの変更では CI のビルドとテストを省き、`docs/budgets.md` の変更では予算の確かめを省かない ([ADR 0129](adr/0129-standard-docs-layout.md))。
-- 監査は、セキュリティの `security-audit` と、ADR 違反と予算違反の `conformance-audit` のスキルで、`auditor` に任せて行う。指摘は変えずに、`docs/audits/` があるか指示者が求めたときは記録し、ほかはチャットで返す。
+- 監査は、セキュリティの `security-audit` と、ADR 違反と予算違反の `conformance-audit` のスキルで、`tier1` に任せて行う。指摘は変えずに、`docs/audits/` があるか指示者が求めたときは記録し、ほかはチャットで返す。
   予算は ADR の受けいれ条件と `docs/budgets.md` の両方に書き、食い違うときは ADR を正とする ([ADR 0126](adr/0126-audit-skill.md))。
-  `auditor` の「変えない」は設定で強制できないので、任せる側が、監査の前後で `git status`、`HEAD`、stash、差分と追跡していないファイルのハッシュを比べ、変わっていれば指示者に知らせる。Codex では `codex --sandbox read-only` のセッションから任せる ([ADR 0143](adr/0143-auditor-read-only-checks.md))。
+  `tier1` の「変えない」は設定で強制できないので、任せる側が、監査の前後で `git status`、`HEAD`、stash、差分と追跡していないファイルのハッシュを比べ、変わっていれば指示者に知らせる。Codex では `codex --sandbox read-only` のセッションから任せる ([ADR 0143](adr/0143-auditor-read-only-checks.md))。
 - `bin/budget-check` は、予算の一覧の予算を CI で計測して確かめ、違反を予算ごとに一つの issue (ラベル `budget-violation`) にまとめる。
   同じ予算の issue には、前の記録が無いとき、満たした後にまた違反したとき、前の違反より悪いときだけコメントを足し、満たしたときは一度だけ知らせる (issue は閉じない)。
   使い方は `bin/budget-check [--dry-run] [--fail-on-violation] [予算の一覧のパス]` で、終了コードは、一覧が読めないかエラーの予算があれば 1、エラーが無く違反があり `--fail-on-violation` なら 2、ほかは 0。
@@ -308,16 +311,16 @@ home-manager が、リポジトリ内のファイルへのシンボリックリ�
   定理は、どこからも使われない結論の定理と、ほかの定理に使われる補題に分け、結論の定理と公理にだけ概要となぜ必要かを文章で書き、補題は命題と使われる先の表にする。モジュールの依存図を一枚置き、定理が 40 個を超えるモジュールの図は結論の定理だけを描く。lakefile の無いプロジェクトは `import` の順に `lean -o` でコンパイルする ([ADR 0148](adr/0148-lean-dependencies-at-scale.md))。
 - `chat-log` で過去の会話から文脈を戻す手順は `context-restore` スキルに置く。
   セッションの始めと、過去の決定や経緯を聞かれたときと、前のセッションの続きを頼まれたときに使う ([ADR 0123](adr/0123-context-restore-skill.md))。
-- 文書を変えたら、指示者に出す前に `close-reading` で精読する。
+- 文書を変えたら、指示者に出す前に `close-reading` で精読する。標準は `tier2` とし、難易度が高いときは `tier1` に上げる ([ADR 0168](adr/0168-define-human-and-agent-tier-devices.md))。
   ADR、仕様書、README の節を足したり組み直したり、新しい文書を書いたりしたときは全文を、小さな変更は差分を読む (読む範囲は `close-reading` スキルに書く) ([ADR 0123](adr/0123-context-restore-skill.md))。
 - Codex の全リポジトリ共通の指示は `codex/AGENTS.md`。`.claude/CLAUDE.md` と同じ内容で、Claude Code に特有のところ (出力の言語の主語、hook の設定の場所、`/goal`、「モデルの使い分け」のモデルと役割の名前) だけを
   Codex 向けに変え、`~/.codex/AGENTS.md` の Python の決まりを足した。2 つのファイルは手で合わせる ([ADR 0114](adr/0114-codex-agents-md.md))。
 - Codex でも、PreToolUse の hook (`codex/hooks.json`) で `adr-guard codex-hook --allow-status` を動かし、`apply_patch` と `Bash` によるコミット済みの ADR の変更を止める。
   hook は、メンテナーが Codex の `/hooks` で信頼するまで動かない。`codex-hook` は adr-guard 0.11.0 から ([ADR 0115](adr/0115-codex-adr-guard-hook.md))。
-- Codex の既定のモデルは `gpt-6-astra` (`~/.codex/config.toml`。dotfiles では管理しない)。サブエージェントの役割は `codex/agents/` に置き、Claude Code のエージェントに対応させる: `auditor` (`gpt-6-astra`、推論 `medium`、モデルの既定。[ADR 0126](adr/0126-audit-skill.md))・`reader` (`gpt-6-sol`)・`runner` (`gpt-6-luna`)。
+- Codex の既定のモデルは `gpt-6-astra` (`~/.codex/config.toml`。dotfiles では管理しない)。サブエージェントの役割は `codex/agents/` に置き、Claude Code のエージェントに対応させる: `tier1` (`gpt-6-astra`、推論 `medium`、モデルの既定。[ADR 0126](adr/0126-audit-skill.md))・`tier2` (`gpt-6-sol`、推論 `medium`)・`tier3` (`gpt-6-luna`、推論 `medium`。[ADR 0168](adr/0168-define-human-and-agent-tier-devices.md))。
   使い分けは `codex/AGENTS.md` の「モデルの使い分け」に書く ([ADR 0117](adr/0117-codex-model-roles.md))。
-- Gemini CLI の設定は `gemini/settings.json`、全リポジトリ共通の指示は `gemini/GEMINI.md`、サブエージェントは `gemini/agents/` に置く ([ADR 0150](adr/0150-gemini-cli-config.md))。既定のモデルは `gemini-2.5-pro`、サブエージェントは `auditor` (`gemini-2.5-pro`)・`reader` (`gemini-2.5-flash`)・`runner` (`gemini-2.5-flash-lite`) とし、共有スキルは `~/.agents/skills/` から読み込む。`BeforeTool` で `adr-guard claude-hook --allow-status`、`AfterTool` で `bin/prh-claude-hook` を動かす。
-- Antigravity のフックは `antigravity/hooks.json`、サブエージェントは `antigravity/agents/` に置き、全リポジトリ共通の指示 (`gemini/GEMINI.md`) と共有スキル (`~/.agents/skills/`) を Gemini CLI と共用する ([ADR 0151](adr/0151-antigravity-config.md)、[ADR 0152](adr/0152-antigravity-model-tiers.md))。大中小のモデルは、既定と `auditor` が `Gemini 4 Carbon` (`pro`)、`reader` が `Gemini 4 Neon` (`flash`)、`runner` が `Gemini 4 Hydrogen` (`flash`) に対応させ、サブエージェントのツールは `auditor` が `read_file`・`run_command`、`reader` が `read_file`・`edit_file`・`write_file`・`run_command`、`runner` が `run_command`・`read_file` とする。`PreToolUse` (`write_file`・`edit_file`) で `bin/adr-guard-antigravity-hook` が `toolCall` を `Edit`・`MultiEdit`・`Write` (`content` 付き) に変換して `adr-guard claude-hook --allow-status` へ渡し、`decision` JSON を返す。`PostToolUse` では `bin/prh-antigravity-hook` が `bin/prh-claude-hook` の指摘を `overwriteResult` で返す。
+- Gemini CLI の設定は `gemini/settings.json`、全リポジトリ共通の指示は `gemini/GEMINI.md`、サブエージェントは `gemini/agents/` に置く ([ADR 0150](adr/0150-gemini-cli-config.md))。既定のモデルは `gemini-2.5-pro`、サブエージェントは `tier1` (`gemini-2.5-pro`)・`tier2` (`gemini-2.5-flash`)・`tier3` (`gemini-2.5-flash-lite`) とし、共有スキルは `~/.agents/skills/` から読み込む。`BeforeTool` で `adr-guard claude-hook --allow-status`、`AfterTool` で `bin/prh-claude-hook` を動かす。
+- Antigravity のフックは `antigravity/hooks.json`、サブエージェントは `antigravity/agents/` に置き、全リポジトリ共通の指示 (`gemini/GEMINI.md`) と共有スキル (`~/.agents/skills/`) を Gemini CLI と共用する ([ADR 0151](adr/0151-antigravity-config.md)、[ADR 0152](adr/0152-antigravity-model-tiers.md)、[ADR 0168](adr/0168-define-human-and-agent-tier-devices.md))。モデルは、既定が `Gemini 4 Carbon`、サブエージェントは `tier1` が `Gemini 4 Neon` (`flash`)、`tier2` が `Gemini 4 Hydrogen` (`flash`)、`tier3` が `Gemini 4 Hydrogen` (`flash`) に対応させ (`Hydrogen` を 2 回指定するのは意図的。`Gemini 4 Carbon` が必要なときは `Carbon` / `pro` を明示で指示する)、サブエージェントのツールは `tier1` が `read_file`・`run_command`、`tier2` が `read_file`・`edit_file`・`write_file`・`run_command`、`tier3` が `run_command`・`read_file` とする。`PreToolUse` (`write_file`・`edit_file`) で `bin/adr-guard-antigravity-hook` が `toolCall` を `Edit`・`MultiEdit`・`Write` (`content` 付き) に変換して `adr-guard claude-hook --allow-status` へ渡し、`decision` JSON を返す。`PostToolUse` では `bin/prh-antigravity-hook` が `bin/prh-claude-hook` の指摘を `overwriteResult` で返す。
 - Claude Code が Markdown のファイルを書くと (Write・Edit・MultiEdit)、hook `bin/prh-claude-hook` (`PostToolUse`) が、prh の辞書 `prh/prh.yml` で
   過剰な日本語訳 (「ウィンドウ」を `窓` と書くなど) を検査する。直す表記があれば、表記の一覧と辞書の場所を Claude に知らせる (書き込みは取り消さない)。
   コードブロックとインラインのコードは検査しない。辞書の規則は、実際に取り違えたものから足す。手で検査するときは

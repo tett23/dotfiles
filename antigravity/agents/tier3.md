@@ -1,6 +1,6 @@
 ---
-name: runner
-description: テストや lint、確かめのスクリプトを動かして結果を数える。rg での検索、nix search や mise registry での名前の調べもの、gh での CI の結果の確認にも使う。
+name: tier3
+description: テスト、lint、ベンチマーク、プロファイラの実行と結果の集計、rg での検索、nix search や mise registry での名前の調べもの、gh での CI の結果確認、および定型的な状態採取に使う。
 tools:
   - run_command
   - read_file

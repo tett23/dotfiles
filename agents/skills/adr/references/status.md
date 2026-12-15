@@ -49,7 +49,11 @@ adr-guard の pre-commit hook と CI (`check-range`) は、コミットの前の
 `kind` は `"replace"` (置換。省いたときの値)、`"supplement"` (補足)、`"note"` (注記) のどれかで、`note` は改行を含まない文字列である。
 注記は修正先を持たず (`"by":[]`)、`note` を必ず持つ。補足や注記だけを記録するときも、`superseded` か `superseded-pending` を使う
 ([tett23/adr-guard ADR 0025](https://github.com/tett23/adr-guard/blob/v0.13.1/docs/adr/0025-extend-canonical-status-amendments.md))。
-修正の連なりは `adr-guard trace` でたどれる。
+修正の連なりは `adr-guard trace`（および `adr-guard context <パス>`）でたどれる。
+
+すべての状態トークンの後ろに半角空白 1 つを挟んで `{"depends":[...]}`（`superseded` と `superseded-pending` は `{"changes":[...],"depends":[...]}`、`"depends"` 省略可）を書ける。
+`adr-guard check-status` は、ステータス行の数に加えて `changes` と `depends` の JSON 構文も検査する。
+依存関係の参照先と実装順の確認には `adr-guard deps` を使う。
 
 ## 自動で確かめる条件
 

@@ -2,12 +2,12 @@
 
 ## 実装対象を確かめる
 
-一括実装では、`adr-guard unimplemented --status` で `accepted-pending` と `superseded-pending` の候補を列挙する。
+一括実装では、`adr-guard unimplemented --status` で `accepted-pending` と `superseded-pending` の候補を列挙し、`adr-guard deps --unimplemented --order` で依存先が先になる実装順を確かめる（モノレポの絞り込みには `--scope <ディレクトリ>`、複数リポジトリや worktree 横断の確認には `--recursive --dir <ディレクトリ>` を使い、両者は併用しない）。
 指示者が対象を指定した場合は、指定された ADR の状態を確かめるところから始める。
 `superseded-pending` の ADR は、実装前に修正先を確認する。
 
 候補の本文を読み、実装順や振る舞いの判断に必要な修正 ADR と前提となる ADR を確かめる。
-変更関係はステータス行と本文を根拠に判断する。修正先を確認するときは `adr-guard trace --list <ADR のパス>` を使える。
+変更関係と依存関係はステータス行と本文を根拠に判断する。修正関係や履歴を一括で確認するときは `adr-guard context <ADR のパス>` や `adr-guard trace [--reverse|--both] [--list|--graph] [--depth <N>] <ADR のパス>` を使い、依存関係の確認には `adr-guard deps <ADR のパス> [--reverse|--both] [--list|--graph] [--depth <N>]` を使う。
 関係を確かめられないときは、参照をたどり、判断に必要な資料まで読む範囲を広げる。
 
 ## 実装を分担する
@@ -42,7 +42,7 @@ ADR のテスト設計と[テストの名前](writing.md#テストの名前)の�
 実装後に記録するステータスは[状態の遷移](status.md#ステータスと状態の遷移)に従う。
 
 ```
-adr-guard unimplemented --status で候補を列挙し、現状実装可能なものをすべて実装する。
+adr-guard unimplemented --status と adr-guard deps --unimplemented --order で候補と依存順を列挙し、現状実装可能なものをすべて実装する。
 候補の本文と、判断に必要な修正 ADR および前提となる ADR を読む。
 判断の根拠が足りなければ読む範囲を広げる。superseded-pending の候補は先に修正先を確かめる。
 実装は ADR ごとにサブエージェントに任せ、ADR ごとにプルリクエストを作る。

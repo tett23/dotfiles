@@ -1,8 +1,16 @@
 ---
-name: reader
-description: 外部のリポジトリのソース、長いログやドキュメントを読み、問いへの答えを根拠つきで返す。確かめのためのスクラッチのスクリプトを書いて動かす作業や、採択された ADR とテストがそろった機械的な実装にも使う。
-model: sonnet
-tools: Read, Grep, Glob, Bash, Edit, Write
+name: tier2
+description: 外部のリポジトリのソースや長いログ・ドキュメントの読解、基本の分析と調査、標準的な精読、標準的な設計と ADR 作成、確定した仕様に基づくコードとテストの実装、リリースノート作成、リファクタリング、CI エラー修正、確かめのスクラッチスクリプトの実行に使う。
+kind: local
+model: gemini-2.5-flash
+tools:
+  - read_file
+  - grep_search
+  - glob
+  - list_directory
+  - run_shell_command
+  - replace
+  - write_file
 ---
 
 (docs/adr/0111)
