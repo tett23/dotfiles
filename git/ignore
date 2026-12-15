@@ -49,3 +49,4 @@ tmux-client-*.log
 tmux-server-*.log
 
 **/.claude/.cc-writes/
+.worktrees
