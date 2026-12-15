@@ -32,7 +32,7 @@ LSP は、`.gm` を [ADR 0092](0092-nvim-golem-lsp.md) で、`.hpeg` を [ADR 00
     `queries = 'tools/editors/tree-sitter-<名前>/queries'` を書き、`:TSInstall golem emet` で入れる。`revision` は書いていない (`main` の先頭)。
   - コンパイルには tree-sitter の CLI と C コンパイラーが要る。
   - `vim.filetype.add({ extension = { gm = 'golem', emet = 'emet' } })`。LSP の例の `filetypes` は `{ "golem", "emet", "toml" }`。
-- GitHub の Releases の最新は `v0.1.0-rc3` (2026-10-24) で、ADR 0170 より前である。
+- GitHub の Releases の最新は `v0.1.0-rc3` (2026-10-24) で、[ADR 0170](https://github.com/tett23/golem/blob/main/docs/adr/0170-emet-editor-support.md) より前である。
 
 ### nvim-treesitter (main ブランチ、`e289100`)
 
@@ -136,7 +136,7 @@ nvim の設定の変更なので、CI の自動テストは書かない。実装
 - `main` の先頭を入れるので、文法の壊れた変更もそのまま入る。
 - peg-hs では、`main` の文法が、mise で入れた `peg-hs lsp` の版より新しいことがある (今は文法が `main` の `d8b4e3c`、LSP が rc3。`v0.1.0-rc3` から `d8b4e3c` までに `editors/tree-sitter-hpeg` の変更は無いので、今はずれていない)。peg-hs の README が言うとおり、ハイライトと diagnostics の記法の版がずれうる。
   版をそろえたくなったら、別の ADR で `revision` を決める。
-- Golem の文法は、Golem の構文解析 (peg-hs) とは別に書いたもので、細部が一致しないことがある (Golem の ADR 0170 のトレードオフ)。LSP の semantic tokens が動けば、そちらの色が優先される。
+- Golem の文法は、Golem の構文解析 (peg-hs) とは別に書いたもので、細部が一致しないことがある (Golem の [ADR 0170](https://github.com/tett23/golem/blob/main/docs/adr/0170-emet-editor-support.md) のトレードオフ)。LSP の semantic tokens が動けば、そちらの色が優先される。
 
 ## 参考文献
 
