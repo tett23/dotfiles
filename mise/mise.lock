@@ -14,22 +14,22 @@ url_api = "https://api.github.com/repos/biomejs/biome/releases/assets/751278580"
 provenance = "github-attestations"
 
 [[tools.bun]]
-version = "1.4.4"
+version = "1.4.5"
 backend = "core:bun"
 specifiers = ["latest"]
 
 [tools.bun."platforms.macos-arm64"]
-checksum = "sha256:c240d7f0ccb90c263a849fcdb09b7ee62630d921348ed6aafda86b9d577bc510"
-url = "https://github.com/oven-sh/bun/releases/download/bun-v1.4.4/bun-darwin-aarch64.zip"
+checksum = "sha256:b5d6bc2e13caf14e57c89661e89efd073ff16165b41bfe43882616410609cd10"
+url = "https://github.com/oven-sh/bun/releases/download/bun-v1.4.5/bun-darwin-aarch64.zip"
 
 [[tools.deno]]
-version = "2.9.8"
+version = "2.9.9"
 backend = "core:deno"
 specifiers = ["latest"]
 
 [tools.deno."platforms.macos-arm64"]
-checksum = "sha256:5882caa6c9b7ab7adb06f23ec1894ac5bec0b1a5df1195157f75829a0d3cb651"
-url = "https://dl.deno.land/release/v2.9.8/deno-aarch64-apple-darwin.zip"
+checksum = "sha256:f8ef0f6142abfdfed75eecd5fab7acc6a324ab3424a85c8b38dd4ad877dc7371"
+url = "https://dl.deno.land/release/v2.9.9/deno-aarch64-apple-darwin.zip"
 
 [[tools.ghcup]]
 version = "0.2.6.2"
@@ -41,24 +41,24 @@ checksum = "sha256:4e521e008fe0813db6db4b91cfeebd0c44c80c68afb458ea32a1c94cf5c7c
 url = "https://downloads.haskell.org/~ghcup/0.2.6.2/aarch64-apple-darwin-ghcup-0.2.6.2"
 
 [[tools."github:bootandy/dust"]]
-version = "1.2.7"
+version = "1.2.8"
 backend = "github:bootandy/dust"
 specifiers = ["latest"]
 
 [tools."github:bootandy/dust"."platforms.macos-arm64"]
-checksum = "sha256:38e1b3b4e5e6a5cdb044b5fdb32ea45f18dc78276711796214806f20f7705a99"
-url = "https://github.com/bootandy/dust/releases/download/v1.2.7/dust-v1.2.7-aarch64-apple-darwin.tar.gz"
-url_api = "https://api.github.com/repos/bootandy/dust/releases/assets/699455834"
+checksum = "sha256:829b1223d968ec84b7e0f2374971f77a9b7443d99a7dfbbaa68bc374a0fe8a93"
+url = "https://github.com/bootandy/dust/releases/download/v1.2.8/dust-v1.2.8-aarch64-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/bootandy/dust/releases/assets/791128132"
 
 [[tools."github:tett23/adr-guard"]]
-version = "0.13.1"
+version = "0.18.0"
 backend = "github:tett23/adr-guard"
 specifiers = ["latest"]
 
 [tools."github:tett23/adr-guard"."platforms.macos-arm64"]
-checksum = "sha256:61c670e9273a76289319d9102aec80195a29c295741840f4dcb55c2e562664dd"
-url = "https://github.com/tett23/adr-guard/releases/download/v0.13.1/adr-guard-v0.13.1-aarch64-apple-darwin.tar.gz"
-url_api = "https://api.github.com/repos/tett23/adr-guard/releases/assets/752368370"
+checksum = "sha256:9059cc5813589fd3cb5578241f3f60d1df62f37d84a50a5f5fcd99d9b615f6d3"
+url = "https://github.com/tett23/adr-guard/releases/download/v0.15.0/adr-guard-v0.15.0-aarch64-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/tett23/adr-guard/releases/assets/878323981"
 
 [[tools."github:tett23/peg-hs"]]
 version = "0.1.0-rc6"
@@ -91,16 +91,16 @@ url = "https://github.com/tett23/shorten-path/releases/download/v1.1.0/shorten-p
 url_api = "https://api.github.com/repos/tett23/shorten-path/releases/assets/634845545"
 
 [[tools.go]]
-version = "1.27.4"
+version = "1.27.5"
 backend = "core:go"
 specifiers = ["latest"]
 
 [tools.go."platforms.macos-arm64"]
-checksum = "sha256:91a44a2b8a716600ad94a4f143e156116620db8828086a6e3602291be9bd0bb4"
-url = "https://dl.google.com/go/go1.27.4.darwin-arm64.tar.gz"
+checksum = "sha256:fc3e42ad253316ca380b8c79650e5949a2070035240bcba14020400eef19d2b0"
+url = "https://dl.google.com/go/go1.27.5.darwin-arm64.tar.gz"
 
 [[tools.java]]
-version = "27.0.1+1"
+version = "27.0.1.1+4"
 backend = "core:java"
 specifiers = ["latest"]
 
@@ -108,8 +108,8 @@ specifiers = ["latest"]
 shorthand_vendor = "temurin"
 
 [tools.java."platforms.macos-arm64"]
-checksum = "sha256:c2619cb73ff1d296edd0644d92ae8ed94039bc1bdd43282398835b7f88134fb6"
-url = "https://github.com/adoptium/temurin27-binaries/releases/download/jdk-27.0.1.0.2%2B1/OpenJDK27U-jdk_aarch64_mac_hotspot_27.0.1.0.2_1.tar.gz"
+checksum = "sha256:bd5ff11de5e247372e8b27df700938bd02fe8fe81e24cd297e1daeb027d3151b"
+url = "https://github.com/adoptium/temurin27-binaries/releases/download/jdk-27.0.1.1%2B4/OpenJDK27U-jdk_aarch64_mac_hotspot_27.0.1.1_4.tar.gz"
 
 [[tools.lua]]
 version = "5.5.1"
@@ -120,13 +120,13 @@ specifiers = ["latest"]
 url = "https://www.lua.org/ftp/lua-5.5.1.tar.gz"
 
 [[tools.node]]
-version = "26.13.1"
+version = "26.15.0"
 backend = "core:node"
 specifiers = ["latest"]
 
 [tools.node."platforms.macos-arm64"]
-checksum = "sha256:aec2514ea1ceb2ba52455e9ec65986f6749a06dd759e5db2a72e6889668c9735"
-url = "https://nodejs.org/dist/v26.13.1/node-v26.13.1-darwin-arm64.tar.gz"
+checksum = "sha256:6de622de10ad1bd66a25d6d5d9cef09aafc9b9985a79e83dfa0d52f0c93be406"
+url = "https://nodejs.org/dist/v26.15.0/node-v26.15.0-darwin-arm64.tar.gz"
 
 [[tools."npm:prh"]]
 version = "7.0.0"
@@ -152,13 +152,13 @@ url_api = "https://api.github.com/repos/pnpm/pnpm/releases/assets/744357270"
 provenance = "github-attestations"
 
 [[tools.python]]
-version = "3.15.2"
+version = "3.15.3"
 backend = "core:python"
 specifiers = ["latest"]
 
 [tools.python."platforms.macos-arm64"]
-checksum = "sha256:7e58607647b5b4832092a339ff1c55eeeccee128221232509b8fc8d27957065e"
-url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261110/cpython-3.15.2+20261110-aarch64-apple-darwin-install_only_stripped.tar.gz"
+checksum = "blake3:f52854d86cc6bed9f7fdb5cec80a5790a1ecb0719d8ce3b569d46ab767f84711"
+url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261211/cpython-3.15.3+20261211-aarch64-apple-darwin-install_only_stripped.tar.gz"
 provenance = "github-attestations"
 
 [[tools.ruby]]
@@ -178,19 +178,19 @@ url = "https://github.com/jdx/ruby/releases/download/4.0.9-1/ruby-4.0.9.macos.ta
 provenance = "github-attestations"
 
 [[tools.rust]]
-version = "1.100.0"
+version = "1.100.1"
 backend = "core:rust"
 specifiers = ["latest"]
 
 [[tools.shfmt]]
-version = "3.14.1"
+version = "3.15.0"
 backend = "aqua:mvdan/sh"
 specifiers = ["latest"]
 
 [tools.shfmt."platforms.macos-arm64"]
-checksum = "sha256:b7c872db63553ccffc7253aba3ed7d4885a27d83f1ba567b1138c6315a5847e5"
-url = "https://github.com/mvdan/sh/releases/download/v3.14.1/shfmt_v3.14.1_darwin_arm64"
-url_api = "https://api.github.com/repos/mvdan/sh/releases/assets/547320930"
+checksum = "sha256:f47c095e05b61181986ae2043ff5025b6b7232ac194a75f519ab3f8e364653a9"
+url = "https://github.com/mvdan/sh/releases/download/v3.15.0/shfmt_v3.15.0_darwin_arm64"
+url_api = "https://api.github.com/repos/mvdan/sh/releases/assets/817762072"
 
 [[tools.wasmtime]]
 version = "50.0.1"
@@ -198,6 +198,6 @@ backend = "aqua:bytecodealliance/wasmtime"
 specifiers = ["50.0.1"]
 
 [[tools.yarn]]
-version = "4.18.1"
+version = "4.19.0"
 backend = "vfox:jdx/vfox-yarn"
 specifiers = ["latest"]
