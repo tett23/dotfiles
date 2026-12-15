@@ -5,7 +5,7 @@ Status: accepted
 ## 文脈
 
 本人が作っている組版システム Golem（tett23/golem）は、`golem lsp` で LSP のサーバーを起動する。
-原稿の `.gm` のファイルで diagnostics と補完が働き、Golem の ADR 0169 からは、プロジェクトのルートの `style.toml` と `preflight.toml` でも補完が働く。
+原稿の `.gm` のファイルで diagnostics と補完が働き、Golem の [ADR 0169](https://github.com/tett23/golem/blob/main/docs/adr/0169-lsp-completion-in-style-and-preflight-toml.md) からは、プロジェクトのルートの `style.toml` と `preflight.toml` でも補完が働く。
 本人から「nvim に LSP を導入」と頼まれた。
 
 - Golem の使い手のマニュアル（第 9 章）は、Neovim の設定の例として次を載せている。
@@ -65,5 +65,5 @@ nvim の設定の変更なので、CI の自動テストは書かない。実装
 ## 参考文献
 
 - Golem の使い手のマニュアル 第 9 章「エディタ」（tett23/golem の `manual/chapters/09-editor.gm`）
-- Golem の ADR 0169: https://github.com/tett23/golem/blob/main/docs/adr/0169-lsp-completion-in-style-and-preflight-toml.md
+- Golem の [ADR 0169](https://github.com/tett23/golem/blob/main/docs/adr/0169-lsp-completion-in-style-and-preflight-toml.md): https://github.com/tett23/golem/blob/main/docs/adr/0169-lsp-completion-in-style-and-preflight-toml.md
 - Neovim の `:help lsp-config`（`workspace_required`）
