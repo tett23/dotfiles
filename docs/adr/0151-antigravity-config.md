@@ -1,6 +1,6 @@
 # ADR 0151: Antigravity の設定を Claude Code と Codex に合わせて dotfiles で管理する
 
-Status: superseded [{"part":"実装すること (bin/adr-guard-antigravity-hook の変換と gemini/GEMINI.md のモデル表記)","by":["docs/adr/0152-antigravity-model-tiers.md"]}]
+Status: superseded [{"part":"実装すること (bin/adr-guard-antigravity-hook の変換と gemini/GEMINI.md のモデル表記)","by":["docs/adr/0152-antigravity-model-tiers.md"]},{"part":"実装すること (サブエージェント名とモデル対応)","by":["docs/adr/0168-define-human-and-agent-tier-devices.md"]}]
 
 ## 文脈
 

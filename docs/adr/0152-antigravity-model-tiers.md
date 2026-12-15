@@ -1,6 +1,6 @@
 # ADR 0152: Antigravity のモデルの大中小を Carbon、Neon、Hydrogen に定め、フックのステータス行編集を通す
 
-Status: accepted
+Status: superseded [{"part":"実装すること (Antigravity のモデル対応を Neon、Hydrogen、Hydrogen に改め、サブエージェント名を tier1、tier2、tier3 とする)","by":["docs/adr/0168-define-human-and-agent-tier-devices.md"]}]
 
 ## 文脈
 

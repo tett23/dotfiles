@@ -1,6 +1,6 @@
 # ADR 0145: サブエージェントの報告と、指示者への報告を削る
 
-Status: accepted
+Status: superseded [{"part":"実装すること (サブエージェント名 auditor を tier1 に改める)","by":["docs/adr/0168-define-human-and-agent-tier-devices.md"]}]
 
 ## 文脈
 

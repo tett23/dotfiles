@@ -1,6 +1,6 @@
 # ADR 0150: Gemini CLI の設定を Claude Code と Codex に合わせて dotfiles で管理する
 
-Status: accepted
+Status: superseded [{"part":"実装すること (サブエージェント名 auditor、reader、runner を tier1、tier2、tier3 に改める)","by":["docs/adr/0168-define-human-and-agent-tier-devices.md"]}]
 
 ## 文脈
 

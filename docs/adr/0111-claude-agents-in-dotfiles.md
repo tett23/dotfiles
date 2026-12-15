@@ -1,6 +1,6 @@
 # ADR 0111: Claude Code のサブエージェントの定義を dotfiles で管理する
 
-Status: superseded [{"part":"実装すること (.claude/CLAUDE.md の「モデルの使い分け」に 3 つのエージェントの名前を書く)","by":["docs/adr/0118-split-instructions-into-skills.md"]}]
+Status: superseded [{"part":"実装すること (.claude/CLAUDE.md の「モデルの使い分け」に 3 つのエージェントの名前を書く)","by":["docs/adr/0118-split-instructions-into-skills.md"]},{"part":"実装すること (サブエージェント名と tier2 のモデル割り当て)","by":["docs/adr/0168-define-human-and-agent-tier-devices.md"]}]
 
 ## 文脈
 

@@ -1,6 +1,6 @@
 # ADR 0126: セキュリティを監査する security-audit スキルと、ADR 違反と予算違反を監査する conformance-audit スキルを足す
 
-Status: superseded [{"part":"実装すること (監査のスキルの手順)","by":["docs/adr/0143-auditor-read-only-checks.md"],"kind":"supplement"}]
+Status: superseded [{"part":"実装すること (監査のスキルの手順)","by":["docs/adr/0143-auditor-read-only-checks.md"],"kind":"supplement"},{"part":"実装すること (監査担当の名称 auditor を tier1 に改める)","by":["docs/adr/0168-define-human-and-agent-tier-devices.md"]}]
 
 ## 文脈
 

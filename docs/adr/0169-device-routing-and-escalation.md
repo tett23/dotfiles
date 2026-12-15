@@ -1,6 +1,6 @@
 # ADR 0169: デバイス間のルーティングと段階的エスカレーションの基準を定める
 
-Status: proposed
+Status: accepted
 
 ## 文脈
 

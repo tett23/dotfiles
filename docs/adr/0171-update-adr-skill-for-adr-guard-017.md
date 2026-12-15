@@ -1,6 +1,6 @@
 # ADR 0171: adr-guard 0.17.0 の機能に合わせて adr スキルを更新する
 
-Status: proposed
+Status: accepted
 
 ## 文脈
 

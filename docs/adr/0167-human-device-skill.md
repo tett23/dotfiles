@@ -1,6 +1,6 @@
 # ADR 0167: 指示者とメンテナーを非同期の低速デバイスとして扱う human-device スキルを足す
 
-Status: proposed
+Status: accepted
 
 ## 文脈
 

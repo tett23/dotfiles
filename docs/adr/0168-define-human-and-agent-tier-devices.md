@@ -1,6 +1,6 @@
 # ADR 0168: human-device と三種のエージェントティアを定義し、サブエージェント名を tier1、tier2、tier3 に改める
 
-Status: proposed
+Status: accepted
 
 ## 文脈
 

@@ -1,6 +1,6 @@
 # ADR 0170: ADR の作成と実装を、指定がなければサブエージェントで行う決まりを共通指示に足す
 
-Status: proposed
+Status: accepted
 
 ## 文脈
 

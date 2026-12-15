@@ -1,6 +1,6 @@
 # ADR 0143: auditor がファイルを変えなかったことを、任せる側が監査の前後で確かめる
 
-Status: accepted
+Status: superseded [{"part":"実装すること (監査担当の名称 auditor を tier1 に改める)","by":["docs/adr/0168-define-human-and-agent-tier-devices.md"]}]
 
 ## 文脈
 
