@@ -1,6 +1,6 @@
 # ADR 0172: 3 AI が作成する Git worktree の置き場所を .worktrees と /private/tmp に統一する
 
-Status: proposed
+Status: accepted
 
 ## 文脈
 
