@@ -275,7 +275,7 @@ home-manager が、リポジトリ内のファイルへのシンボリックリ�
   サブエージェントは答えと根拠だけを返し、メインのエージェントは、判断が要るときと重要な進捗のときだけ指示者に報告する ([ADR 0145](adr/0145-terse-subagent-reports.md))。
 - メンテナーの設定は `.claude/settings.json`、全リポジトリ共通の指示は `.claude/CLAUDE.md`。
 - 指示の文 (`.claude/CLAUDE.md`、`codex/AGENTS.md`、スキル、エージェントの定義) は、エージェントに作業を頼んで報告を受ける人を「指示者」、リポジトリの決まりを決めて手作業の確かめや設定を受け持つ人を「メンテナー」と呼び分ける ([ADR 0146](adr/0146-requester-and-maintainer-terms.md))。
-  また、共通指示の「原則」に `human-device`、および三種のエージェントティア (`tier1`、`tier2`、`tier3`) の定義と用途 ([ADR 0168](adr/0168-define-human-and-agent-tier-devices.md))、下位ティア優先・段階的エスカレーション・非ブロッキングのルーティング基準 ([ADR 0169](adr/0169-device-routing-and-escalation.md)) を置く。リモートへの push、ブランチのマージ、タグ作成、および Issue や PR の公開投稿はどのデバイスで実行してもよい。
+  また、共通指示の「原則」に `human-device`、および三種のエージェントティア (`tier1`、`tier2`、`tier3`) の定義と用途 ([ADR 0168](adr/0168-define-human-and-agent-tier-devices.md))、下位ティア優先・段階的エスカレーション・非ブロッキングのルーティング基準 ([ADR 0169](adr/0169-device-routing-and-escalation.md)) を置く。リモートへの push、ブランチのマージ、タグ作成、および Issue や PR の公開投稿はどのデバイスで実行してもよい。「Git運用方針」では、エージェントが worktree を作成する場所を、`tett23` 管理のリポジトリでは `.worktrees/<名前>`、外部リポジトリでは `ghq get` で取得した上で `/private/tmp/` 配下に統一している ([ADR 0172](adr/0172-unify-ai-worktree-location.md))。
   `lua-lsp` は、メモリをリークするので、直るまで無効にしている (`enabledPlugins` で `false`。[ADR 0137](adr/0137-disable-lua-lsp-plugin-for-now.md))。ほかのプラグインは有効にしない。`example-skills` は使わないスキルが多いので外した ([ADR 0116](adr/0116-remove-example-skills-plugin.md))。
 - 成功した Bash のコマンドの出力は、10000 文字まで文脈に受け取る (`.claude/settings.json` の `bashOutputMaxChars`)。超えた出力はファイルに保存され、先頭の 2000 文字までのプレビューとパスを受け取る。
   読み戻せる範囲も 10000 文字になる ([ADR 0119](adr/0119-claude-bash-output-limit.md))。
