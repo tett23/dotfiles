@@ -86,6 +86,7 @@
           ".claude/skills/tla-plus".source = link "agents/skills/tla-plus";
           ".claude/skills/workspace-cleanup".source = link "agents/skills/workspace-cleanup";
           ".claude/skills/human-device".source = link "agents/skills/human-device";
+          ".claude/skills/coding".source = link "agents/skills/coding";
           ".agents/skills/doc-writing".source = link "agents/skills/doc-writing";
           ".agents/skills/docs-ci".source = link "agents/skills/docs-ci";
           ".agents/skills/research".source = link "agents/skills/research";
@@ -100,6 +101,7 @@
           ".agents/skills/tla-plus".source = link "agents/skills/tla-plus";
           ".agents/skills/workspace-cleanup".source = link "agents/skills/workspace-cleanup";
           ".agents/skills/human-device".source = link "agents/skills/human-device";
+          ".agents/skills/coding".source = link "agents/skills/coding";
           "Library/Application Support/Code/User/settings.json".source = link "vscode/settings.json";
           "Library/Application Support/Code/User/keybindings.json".source = link "vscode/keybindings.json";
           "Library/Application Support/Code/User/snippets".source = link "vscode/snippets";
