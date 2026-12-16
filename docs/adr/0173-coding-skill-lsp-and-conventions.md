@@ -1,6 +1,6 @@
 # ADR 0173: LSP と rg を併用しコーディング規約をまとめた coding スキルを足す
 
-Status: proposed
+Status: accepted
 
 ## 文脈
 
