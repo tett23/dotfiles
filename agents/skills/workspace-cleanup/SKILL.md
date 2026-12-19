@@ -25,5 +25,5 @@ macOS のユーザー LaunchAgent `com.tett23.workspace-cleanup` が毎日 4 時
 明示的に指定された範囲で片付けるときは、パスと削除内容を先に確かめる。
 指示者やメンテナーの確認や手作業が要るときは、`human-device` スキルに従う。
 
-- Worktree は `worktree-cleaner --root "$repo_scope"` で候補を調べ、許可されたパスを `--remove "$worktree_path"` で個別に削除する。GitHub で squash merge したブランチも調べるときは `--remote-base --github-merged` を一覧と削除の両方に加える。`--github-merged` は認証済みの `gh` で GitHub に問い合わせる。
+- Worktree は `worktree-cleaner --root "$repo_scope"` で候補を調べ、許可されたパスを `--remove "$worktree_path"` で個別に削除する。GitHub で squash merge したブランチも調べるときは `--remote-base --github-merged` を一覧と削除の両方に加える。`--github-merged` は認証済みの `gh` で GitHub に問い合わせる。`adr-proposals` worktree は削除しない。
 - Rust は、ビルド時と同じ作業ディレクトリと設定で Cargo の出力先を確かめる。ビルドやテストが終了し、出力先を共有していないことを確かめた上で `cargo clean --dry-run --verbose` を実行する。許可されたパッケージやプロファイルのオプションを指定し、削除範囲を確かめた後で `--dry-run` を外す。
