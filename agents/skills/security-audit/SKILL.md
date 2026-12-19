@@ -24,8 +24,7 @@ ADR 違反と予算違反の監査は、`conformance-audit` スキルで行う�
 ## 実行のしかた
 
 監査は `tier1` に任せる。
-Claude Code の `tier1` は Fable、Codex の `tier1` は `gpt-6-astra` で、推論の強さはモデルの既定である。
-Antigravity の `tier1` は既定で `Gemini 4 Neon` を使うため、監査に `Gemini 4 Carbon` が必要なときは `Carbon` (`pro`) で実行するよう明示で指示する。
+Claude Code の `tier1` は Fable、Codex の `tier1` は `gpt-6-astra`、Antigravity の `tier1` は `Gemini 4 Carbon` (`pro`) で、推論の強さはモデルの既定である。
 指示者がプロンプトで推論の強さを指示したときだけ、それに従う。
 `tier1` はコードもファイルも変えず、読んで動かして確かめる。
 `tier1` に頼むときは、自分がどの推論の強さで動いているかも報告させる (記録の頭に書くため)。

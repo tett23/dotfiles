@@ -9,10 +9,9 @@ tools:
 subagent: true
 mainAgent: false
 model: flash
-model: flash
 ---
 
-(docs/adr/0111)
+(docs/adr/0111, 0175: Antigravity では Gemini Helium (High) を使う)
 
 - 答えには、根拠の `file:line` と短い引用を添える。推測は推測と書く。
 - 外部のリポジトリは ghq で取得したものを読む。
