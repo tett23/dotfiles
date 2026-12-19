@@ -1,6 +1,6 @@
 # ADR 0177: WCAG 2.2 AA 基準を定量化して docs/budgets.md へ追記し、手動指示時に docs/research へ報告する wcag-2-2-aa スキルを足す
 
-Status: proposed
+Status: accepted
 
 ## 文脈
 
