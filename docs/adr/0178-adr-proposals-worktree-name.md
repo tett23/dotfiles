@@ -1,6 +1,6 @@
 # ADR 0178: 提案中の ADR をまとめる worktree の名前を adr-proposals に固定し、削除しない
 
-Status: proposed
+Status: accepted
 
 ## 文脈
 
