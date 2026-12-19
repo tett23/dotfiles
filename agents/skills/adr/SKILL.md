@@ -12,9 +12,10 @@ ADR に書く事実は、根拠のコマンドと出力が返ったものだけ�
 
 ## 提案中の ADR の worktree
 
-提案中の ADR は、リポジトリごとに一つの提案用 worktree にまとめる。
-新しい ADR を書く前に `git worktree list` で既存の提案用 worktree を探し、あれば再利用する。なければ、リポジトリと実行環境の worktree の決まりに従って一つ作る。
-モノレポでは、ルートと各モジュールの提案を同じ worktree に置く。
+提案中の ADR は、リポジトリごとに一つの `adr-proposals` worktree（`tett23` 管理のリポジトリでは `.worktrees/adr-proposals`）にまとめる。
+新しい ADR を書く前に `git worktree list` で既存の `adr-proposals` worktree（または旧名の提案用 worktree）を探し、あれば再利用する。なければ `.worktrees/adr-proposals` を一つ作る（実行環境やリポジトリ固有の決まりが別の場所を指定する場合はそちらに従う）。
+モノレポでは、ルートと各モジュールの提案を同じ `adr-proposals` worktree に置く。
+`adr-proposals` worktree は、PR のマージ後や片付けの際も削除しない。
 
 同じ worktree に複数の提案があっても、採択時はレビューを終えた対象だけをコミットする。レビュー待ちの下書きはその worktree に残す。
 指示者やメンテナーの確認や手作業が要るときは、`human-device` スキルに従う。
