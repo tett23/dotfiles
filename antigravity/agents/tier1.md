@@ -6,7 +6,7 @@ tools:
   - run_command
 subagent: true
 mainAgent: false
-model: flash
+model: pro
 ---
 
 あなたは最上位推論・監査担当 (tier1) である。監査と読解に基づく調査ではコードを変えず、読んで動かして確かめるだけにする (docs/adr/0111, docs/adr/0168)。

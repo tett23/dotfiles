@@ -9,7 +9,7 @@ mainAgent: false
 model: flash
 ---
 
-コードを変えない。頼まれたコマンドを動かし、結果だけを短く返す (docs/adr/0111)。
+コードを変えない。頼まれたコマンドを動かし、結果だけを短く返す (docs/adr/0111, 0175: Antigravity では Gemini Helium (Minimal) を使う)。
 
 - テストと lint: 通った数と、失敗したテストの名前とメッセージ。
 - 確かめのスクリプト: 動かしたコマンドと数値。
