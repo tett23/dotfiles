@@ -1,6 +1,6 @@
 # ADR 0175: Antigravity の tier2 と tier3 を Gemini Helium High と Minimal に改める
 
-Status: proposed
+Status: accepted
 
 ## 文脈
 

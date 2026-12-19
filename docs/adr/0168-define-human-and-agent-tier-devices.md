@@ -1,6 +1,6 @@
 # ADR 0168: human-device と三種のエージェントティアを定義し、サブエージェント名を tier1、tier2、tier3 に改める
 
-Status: accepted
+Status: superseded [{"part":"実装すること (デバイス名 human-device を tier0 に改める)","by":["docs/adr/0174-rename-human-device-to-tier0.md"]},{"part":"実装すること (Antigravity の tier2 と tier3 を Gemini Helium High と Minimal にし、effort 原則の例外を設ける)","by":["docs/adr/0175-gemini-helium-for-tier2-and-tier3.md"]},{"part":"実装すること (Antigravity の tier1 を Gemini 4 Carbon に改める)","by":["docs/adr/0176-antigravity-tier1-to-carbon.md"]}]
 
 ## 文脈
 

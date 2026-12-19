@@ -1,6 +1,6 @@
 # ADR 0169: デバイス間のルーティングと段階的エスカレーションの基準を定める
 
-Status: accepted
+Status: superseded [{"part":"実装すること (デバイス名 human-device を tier0 に改める)","by":["docs/adr/0174-rename-human-device-to-tier0.md"]}]
 
 ## 文脈
 

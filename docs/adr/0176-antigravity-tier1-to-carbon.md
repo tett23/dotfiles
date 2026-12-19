@@ -1,6 +1,6 @@
 # ADR 0176: Antigravity の tier1 を Gemini 4 Carbon に改める
 
-Status: proposed
+Status: accepted
 
 ## 文脈
 

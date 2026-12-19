@@ -1,6 +1,6 @@
 # ADR 0174: 人間デバイスの呼称を human-device から tier0 に改める
 
-Status: proposed
+Status: accepted
 
 ## 文脈
 
