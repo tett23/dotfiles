@@ -37,6 +37,7 @@ curl -fsSL https://raw.githubusercontent.com/tett23/dotfiles/HEAD/install.sh | s
 
 - 依存の一覧は [dependencies.md](../dependencies.md) が一次ソース。
 - CLI・GUI アプリ・macOS の設定は Nix (nix-darwin と、そのモジュールとしての home-manager) で管理する。
+- EPUB の適合性を確認する `epubcheck` は、nixpkgs の `pkgs.epubcheck` を Home Manager の CLI として導入する ([ADR 0163](adr/0163-manage-epubcheck-with-nix.md))。
   Homebrew は使わない ([ADR 0012](adr/0012-remove-homebrew.md))。
   - nixpkgs に無いアプリ (Claude デスクトップ、AquaSKK) は `nix/pkgs/` に自前のパッケージを置く。
   - Docker は colima で動かし、home-manager の LaunchAgent で常駐させる。既定のプロファイルの VM の設定 (CPU 2、メモリ 2GiB、ディスク 100GiB など) は
