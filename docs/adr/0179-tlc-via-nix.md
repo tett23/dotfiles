@@ -1,6 +1,6 @@
 # ADR 0179: TLC を Nix で入れる
 
-Status: proposed
+Status: accepted
 
 ## 文脈
 
