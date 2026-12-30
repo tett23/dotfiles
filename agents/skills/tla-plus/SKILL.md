@@ -18,7 +18,15 @@ description: 並行処理や分散プロトコルを TLA+ でモデル化し、T
 
 ## 実行して結果を記録する
 
-既存の実行手順と TLC のバージョン固定があれば使う。JAR を使う場合は `TLA2TOOLS_JAR` に使用する JAR の絶対パスを指定し、モデルのディレクトリで実行する。[TLC の公式ガイド](https://docs.tlapl.us/using:tlc:start)
+既定では、Nix で入れた `tlc` をモデルのディレクトリで実行する。[TLC の公式ガイド](https://docs.tlapl.us/using:tlc:start)
+
+```sh
+tlc -workers 1 -config Model.cfg Model.tla
+```
+
+`tlc` は Claude Code のサンドボックスの中では動かないので、サンドボックスの外で動かす。
+
+ただし、リポジトリに既存の実行手順や TLC の版の固定があれば、それに従う。固定した版の JAR を使う場合は、`TLA2TOOLS_JAR` にその JAR の絶対パスを指定し、モデルのディレクトリで実行する。
 
 ```sh
 java -jar "$TLA2TOOLS_JAR" -workers 1 -config Model.cfg Model.tla

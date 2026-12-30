@@ -25,6 +25,7 @@ dependencies.md の名前と実装側の名前は一致しないものがある�
 | `batgrep` / `batdiff` | `pkgs.bat-extras.batgrep` / `pkgs.bat-extras.batdiff` |
 | `nvim` | `pkgs.neovim` |
 | `awscli` | `pkgs.awscli2` |
+| `tlc` | `pkgs.tlaplus` |
 | `sed` / `awk` / `make` | `pkgs.gnused` / `pkgs.gawk` / `pkgs.gnumake`(GNU 版指定のため) |
 | `claude-code` | `pkgs.claude-code`(claude-code overlay 由来) |
 | `docker` / `docker-compose` | `pkgs.docker` / `pkgs.docker-compose`(エンジンは `services.colima`) |
