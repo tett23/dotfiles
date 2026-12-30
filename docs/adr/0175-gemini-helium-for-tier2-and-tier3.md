@@ -1,6 +1,6 @@
 # ADR 0175: Antigravity の tier2 と tier3 を Gemini Helium High と Minimal に改める
 
-Status: accepted
+Status: superseded [{"part":"実装すること (Antigravity の tier2 のモデル割り当てと effort 例外)","by":["docs/adr/0180-antigravity-tier2-to-neon.md"]}]
 
 ## 文脈
 

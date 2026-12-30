@@ -122,14 +122,14 @@ tett23 管理でない外部リポジトリの worktree を作るときは、`gh
 ## モデルの使い分け
 
 既定のモデルは上位モデル (Gemini CLI では `gemini-2.5-pro`、Antigravity では `Gemini 4 Carbon`) とする (Claude の Opus に当たる)。設計の判断と指示者への報告は既定のモデルで行う。
-どの作業をどのエージェント (Gemini CLI は `~/.gemini/agents/`、Antigravity は `~/.gemini/config/agents/` の `tier1`・`tier2`・`tier3`) に任せるかは、各エージェントの説明 (`description`) に従う。Antigravity の対応は、`tier1` が `Gemini 4 Carbon` (`pro`)、`tier2` が `Gemini Helium (High)`、`tier3` が `Gemini Helium (Minimal)` とする。推論の強さ (effort) は既定値を用いる原則の Gemini 向け例外として、`tier2` では `High`、`tier3` では `Minimal` を使い分ける (`tier1` と Gemini CLI は各モデルの既定値を使う)。
+どの作業をどのエージェント (Gemini CLI は `~/.gemini/agents/`、Antigravity は `~/.gemini/config/agents/` の `tier1`・`tier2`・`tier3`) に任せるかは、各エージェントの説明 (`description`) に従う。Antigravity の対応は、`tier1` が `Gemini 4 Carbon` (`pro`)、`tier2` が `Gemini 4 Neon`、`tier3` が `Gemini Helium (Minimal)` とする。推論の強さ (effort) は既定値を用いる原則の Gemini 向け例外は `tier3` の `Minimal` のみとする (`tier1`、`tier2`、および Gemini CLI は各モデルの既定値を使う)。
 
 ### 任せるときの決まり
 
 - 返す形を指定する: 動かしたコマンド、数値、`file:line`。ADR に書く事実は、この形で返ったものだけを使う。
 - サブエージェントが「確かめた」と言っただけのことは、ADR やコミットに書かない。根拠のコマンドと出力が返ったものだけを書く。
 - 数行のコマンドで済む確かめは、任せずにメインで行う。
-- 仕様に関わらない簡易な調べものは `tier2` (Gemini CLI では `gemini-2.5-flash`、Antigravity では `Gemini Helium (High)`) に任せる。裏取りが要るときは、難しさに応じて既定のモデルか `tier1` (Gemini CLI では `gemini-2.5-pro`、Antigravity では `Gemini 4 Carbon` / `pro`) で行う。
+- 仕様に関わらない簡易な調べものは `tier2` (Gemini CLI では `gemini-2.5-flash`、Antigravity では `Gemini 4 Neon`) に任せる。裏取りが要るときは、難しさに応じて既定のモデルか `tier1` (Gemini CLI では `gemini-2.5-pro`、Antigravity では `Gemini 4 Carbon` / `pro`) で行う。
 - `tier2` の調べが足りないとき (根拠が無い、問いに答えていない、食い違いがある) は、難しさに応じて既定のモデルか `tier1` で調べ直す。
 - 調べものは、別のサブエージェントに分けてよい。
 - 過去の文脈、調査、実装の内容が要るときは、`context-restore` スキルの手順で `chat-log` から取得する。
