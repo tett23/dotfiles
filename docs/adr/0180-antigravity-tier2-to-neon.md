@@ -1,6 +1,6 @@
 # ADR 0180: Antigravity の tier2 を Gemini 4 Neon の既定 effort に改める
 
-Status: proposed
+Status: accepted
 
 ## 文脈
 
