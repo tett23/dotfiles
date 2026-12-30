@@ -171,6 +171,7 @@
           pkgs.alloy6 # Alloy 6 (コマンドは alloy6)。nixpkgs の alloy は 5 系 (docs/adr/0103)
           pkgs.z3 # SMT ソルバー (docs/adr/0105)
           pkgs.elan
+          pkgs.tlaplus # TLA+ のモデル検査器 TLC (コマンドは tlc) (docs/adr/0179)
         ];
 
         # Docker のエンジンは colima を常駐させて使う (Docker Desktop から移行。docs/adr/0012)
